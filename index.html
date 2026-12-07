@@ -1,1 +1,368 @@
-<p>SmartCoin</p>
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCoin — Literacia Financeira Gamificada | Grupo 23</title>
+<meta name="description" content="SmartCoin: aplicação web pedagógica e gamificada sobre literacia financeira para jovens adultos. Projeto de Gamificação e Narrativas Interativas — ESMAD, P.Porto.">
+<style>
+  :root{
+    --bg:#0f1720; --bg-2:#16212c; --card:#1b2835; --line:#2a3a4a;
+    --txt:#e8eef4; --muted:#9fb0c0;
+    --green:#2ecc8f; --gold:#f2c14e; --red:#ff6b6b; --blue:#5aa9ff;
+    --radius:14px; --max:1100px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.65;font-size:17px}
+  a{color:var(--green)}
+  img{max-width:100%;display:block}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;background:rgba(15,23,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .logo{font-weight:800;font-size:1.25rem;letter-spacing:.3px;text-decoration:none;color:var(--txt)}
+  .logo span{color:var(--gold)}
+  nav ul{display:flex;gap:22px;list-style:none}
+  nav ul a{color:var(--muted);text-decoration:none;font-size:.95rem}
+  nav ul a:hover{color:var(--txt)}
+  @media(max-width:760px){nav ul{display:none}}
+
+  /* HERO */
+  header.hero{padding:90px 0 70px;background:radial-gradient(1000px 400px at 80% -10%,rgba(46,204,143,.18),transparent),radial-gradient(700px 300px at 0% 10%,rgba(242,193,78,.12),transparent)}
+  .tag{display:inline-block;font-size:.8rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);border:1px solid rgba(242,193,78,.4);border-radius:999px;padding:4px 12px;margin-bottom:18px}
+  .hero h1{font-size:clamp(2.6rem,7vw,4.4rem);line-height:1.05;font-weight:800}
+  .hero h1 span{color:var(--green)}
+  .hero p.lead{font-size:1.2rem;color:var(--muted);max-width:640px;margin:18px 0 30px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;color:var(--muted);font-size:.92rem}
+  .meta b{color:var(--txt);font-weight:600}
+  .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600;font-size:.95rem;border:1px solid var(--line);color:var(--txt);background:var(--card);transition:.2s}
+  .btn:hover{border-color:var(--green);transform:translateY(-2px)}
+  .btn.primary{background:var(--green);color:#06281b;border-color:var(--green)}
+
+  /* SECTIONS */
+  section{padding:70px 0;border-top:1px solid var(--line)}
+  section:nth-of-type(even){background:var(--bg-2)}
+  h2{font-size:1.9rem;margin-bottom:8px}
+  h2 small{display:block;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);margin-bottom:6px}
+  .intro{color:var(--muted);max-width:720px;margin-bottom:34px}
+  h3{font-size:1.25rem;margin:40px 0 14px}
+
+  /* APRESENTAÇÃO */
+  .about{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:start}
+  .about p{margin-bottom:16px}
+  .about .imgs{display:grid;gap:16px}
+  @media(max-width:860px){.about{grid-template-columns:1fr}}
+  .wordcount{font-size:.8rem;color:var(--muted)}
+
+  /* LINKS */
+  .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .link-card{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-decoration:none;color:var(--txt);transition:.2s;position:relative}
+  .link-card:hover{border-color:var(--green);transform:translateY(-3px)}
+  .link-card .ico{font-size:1.7rem;margin-bottom:10px}
+  .link-card h4{font-size:1.05rem;margin-bottom:4px}
+  .link-card p{font-size:.88rem;color:var(--muted)}
+  .badge{position:absolute;top:14px;right:14px;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.6px}
+  .badge.live{background:rgba(242,193,78,.15);color:var(--gold);border:1px solid rgba(242,193,78,.4)}
+  .badge.soon{background:rgba(159,176,192,.12);color:var(--muted);border:1px solid var(--line)}
+  .badge.ok{background:rgba(46,204,143,.15);color:var(--green);border:1px solid rgba(46,204,143,.4)}
+
+  /* GALERIA */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  figure{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:zoom-in;transition:.2s}
+  figure:hover{border-color:var(--blue)}
+  figure img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#0b1118}
+  figcaption{padding:12px 14px;font-size:.88rem;color:var(--muted)}
+  figcaption b{color:var(--txt);display:block;font-size:.95rem}
+  .ph{width:100%;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;color:var(--muted);font-size:.8rem;background:repeating-linear-gradient(45deg,#16212c,#16212c 10px,#1a2632 10px,#1a2632 20px);border-bottom:1px dashed var(--line)}
+  .ph code{color:var(--gold);font-size:.75rem;word-break:break-all}
+
+  /* PERSONAGENS / MECÂNICAS */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h4{margin-bottom:6px}
+  .card p{font-size:.92rem;color:var(--muted)}
+  .card .who{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px}
+  .c-green .who{color:var(--green)} .c-gold .who{color:var(--gold)} .c-red .who{color:var(--red)} .c-blue .who{color:var(--blue)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:.85rem;color:var(--muted)}
+
+  /* TIMELINE */
+  .timeline{list-style:none;border-left:2px solid var(--line);margin-left:8px}
+  .timeline li{position:relative;padding:0 0 22px 24px}
+  .timeline li::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--muted)}
+  .timeline li.done::before{background:var(--green);border-color:var(--green)}
+  .timeline li.now::before{background:var(--gold);border-color:var(--gold)}
+  .timeline .date{font-size:.8rem;color:var(--muted)}
+
+  /* EQUIPA */
+  .team{display:flex;flex-wrap:wrap;gap:16px}
+  .member{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 22px}
+  .avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--green),var(--blue));color:#06281b}
+
+  footer{padding:40px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center}
+  footer p+p{margin-top:6px}
+
+  /* LIGHTBOX */
+  #lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:100;padding:30px;cursor:zoom-out}
+  #lb.open{display:flex}
+  #lb img{max-height:88vh;border-radius:8px}
+  #lb p{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#ddd;font-size:.9rem}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#topo" class="logo">Smart<span>Coin</span></a>
+    <ul>
+      <li><a href="#apresentacao">Apresentação</a></li>
+      <li><a href="#links">Documentação</a></li>
+      <li><a href="#desenvolvimento">Desenvolvimento</a></li>
+      <li><a href="#progresso">Progresso</a></li>
+      <li><a href="#equipa">Equipa</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero" id="topo">
+  <div class="wrap">
+    <span class="tag">Gamificação e Narrativas Interativas · Grupo 23</span>
+    <h1>Smart<span>Coin</span></h1>
+    <p class="lead">O teu primeiro salário, 12 meses e decisões que ninguém te ensinou a tomar. Uma aplicação web gamificada para aprender a poupar e a investir, errando em segurança.</p>
+    <div class="meta">
+      <div>Tema: <b>Investimentos Pessoais e Literacia Financeira</b></div>
+      <div>Curso: <b>Licenciatura em Tecnologias e Desenvolvimento Web</b></div>
+      <div>Instituição: <b>ESMAD · P.Porto</b></div>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="#links">📄 Ver documentação</a>
+      <a class="btn" href="#desenvolvimento">✏️ Esboços e protótipos</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== APRESENTAÇÃO ===================== -->
+<section id="apresentacao">
+  <div class="wrap">
+    <h2><small>01 · Apresentação</small>O projeto</h2>
+    <div class="about">
+      <div>
+        <!-- Descrição: limite de 300 palavras (atual ≈ 250) -->
+        <p>O <strong>SmartCoin</strong> é uma aplicação web pedagógica e gamificada sobre literacia financeira, pensada para jovens adultos que acabam de entrar no mercado de trabalho. O utilizador assume o papel de um jovem de 23 anos, no Porto, que recebe o primeiro salário (1.100 € líquidos) e tem de decidir, ao longo de 12 ciclos mensais, o que fazer com ele.</p>
+        <p>Cada euro tem quatro destinos possíveis: consumir agora, proteger através de um fundo de emergência, fazer crescer com tempo (ETF e PPR) ou apostar em produtos especulativos. Não existe uma única resposta certa: as decisões estão interligadas e as consequências surgem desfasadas no tempo. Três personagens puxam o utilizador em direções diferentes. O Tiago é o amigo que defende o consumo imediato. O Rui é o colega que promete ganhos rápidos com criptomoedas. O Smarty, o assistente da app, explica os prós e contras de cada escolha sem nunca decidir pelo utilizador.</p>
+        <p>A experiência combina a Framework 6D de Werbach &amp; Hunter com uma narrativa multilinear. Pontos de literacia, barras de progresso, badges, níveis e desbloqueio de produtos através de micro-quizzes dão feedback imediato, enquanto eventos de mercado e despesas inesperadas testam a capacidade de manter a calma. No fim do ano simulado, o epílogo <em>«E daqui a 10 anos?»</em> revela o efeito acumulado dos juros compostos e convida a jogar de novo com outra estratégia.</p>
+        <p>O objetivo é permitir errar em segurança: aprender a distinguir investimento de especulação, constituir um fundo de emergência de três meses e pensar a longo prazo, sem arriscar dinheiro real.</p>
+        <p class="wordcount">Projeto académico com fins exclusivamente educativos. Não constitui aconselhamento financeiro.</p>
+      </div>
+      <div class="imgs">
+        <!-- EDITAR: as 2 imagens de apresentação pedidas no documento orientador -->
+        <figure data-full>
+          <img src="assets/img/apresentacao-01.png" alt="Ecrã principal do SmartCoin">
+          <figcaption><b>Painel principal</b>Património líquido, meses cobertos pelo FE e nível de literacia.</figcaption>
+        </figure>
+        <figure data-full>
+          <img src="assets/img/apresentacao-02.png" alt="Chat com as personagens do SmartCoin">
+          <figcaption><b>Mensagens das personagens</b>Tiago, Rui e Smarty puxam o utilizador em direções diferentes.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LINKS ===================== -->
+<section id="links">
+  <div class="wrap">
+    <h2><small>02 · Documentação</small>Links do projeto</h2>
+    <p class="intro">Documentos e recursos de acesso. O GDD está em atualização contínua até à entrega final.</p>
+    <div class="links">
+      <!-- EDITAR: substituir cada href pelo link real -->
+      <a class="link-card" href="COLAR_AQUI_LINK_ONEDRIVE_DO_GDD" target="_blank" rel="noopener">
+        <span class="badge live">Em atualização</span>
+        <div class="ico">📝</div>
+        <h4>GDD (Word)</h4>
+        <p>Game Design Document: versão de trabalho, sempre atualizada.</p>
+      </a>
+      <a class="link-card" href="gdd/GDD_Grupo23_SmartCoin.pdf" target="_blank" rel="noopener">
+        <span class="badge soon">Entrega final</span>
+        <div class="ico">📕</div>
+        <h4>GDD (PDF)</h4>
+        <p>Versão final para avaliação.</p>
+      </a>
+      <a class="link-card" href="https://github.com/UTILIZADOR/REPOSITORIO" target="_blank" rel="noopener">
+        <span class="badge ok">Ativo</span>
+        <div class="ico">💻</div>
+        <h4>Repositório GitHub</h4>
+        <p>Código-fonte da aplicação (Vue.js).</p>
+      </a>
+      <a class="link-card" href="prototipo/SmartCoin_V03_Twinery.html" target="_blank" rel="noopener">
+        <span class="badge ok">V03</span>
+        <div class="ico">🧭</div>
+        <h4>Protótipo narrativo (Twine)</h4>
+        <p>Árvore de decisões jogável no browser.</p>
+      </a>
+      <a class="link-card" href="COLAR_AQUI_LINK_FIGMA" target="_blank" rel="noopener">
+        <span class="badge ok">Ativo</span>
+        <div class="ico">🎨</div>
+        <h4>Protótipo de interface (Figma)</h4>
+        <p>Ecrãs e fluxo de navegação da app.</p>
+      </a>
+      <a class="link-card" href="COLAR_AQUI_LINK_VIDEO" target="_blank" rel="noopener">
+        <span class="badge soon">Brevemente</span>
+        <div class="ico">🎬</div>
+        <h4>Vídeo de documentação</h4>
+        <p>Demonstração da aplicação e do processo.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DESENVOLVIMENTO ===================== -->
+<section id="desenvolvimento">
+  <div class="wrap">
+    <h2><small>03 · Desenvolvimento</small>Esboços, protótipos e desenhos</h2>
+    <p class="intro">Registo do processo de criação, do papel ao ecrã. Clica numa imagem para a ampliar.</p>
+
+    <!-- EDITAR: para acrescentar imagens, copiar um bloco <figure> e mudar src, título e descrição -->
+    <h3>✏️ Esboços</h3>
+    <div class="gallery">
+      <figure data-full>
+        <img src="assets/esbocos/esboco-01.jpg" alt="Esboço do painel principal">
+        <figcaption><b>Painel principal</b>Primeiro esboço em papel da app bancária diegética.</figcaption>
+      </figure>
+      <figure data-full>
+        <img src="assets/esbocos/esboco-02.jpg" alt="Esboço da distribuição do salário">
+        <figcaption><b>Dia de pagamento</b>Distribuição do salário: necessidades / desejos / poupança.</figcaption>
+      </figure>
+      <figure data-full>
+        <img src="assets/esbocos/esboco-03.jpg" alt="Esboço do micro-quiz">
+        <figcaption><b>Micro-quiz</b>Desbloqueio de produtos (FE, ETF, PPR) com ≥ 75%.</figcaption>
+      </figure>
+    </div>
+
+    <h3>📱 Protótipos</h3>
+    <div class="gallery">
+      <figure data-full>
+        <img src="assets/prototipos/figma-01.png" alt="Protótipo Figma: onboarding">
+        <figcaption><b>Onboarding (Figma)</b>Escolha de avatar e questionário de perfil de investidor.</figcaption>
+      </figure>
+      <figure data-full>
+        <img src="assets/prototipos/figma-02.png" alt="Protótipo Figma: queda de mercado">
+        <figcaption><b>Queda de mercado (Figma)</b>Comparação «se tivesses vendido vs. mantido».</figcaption>
+      </figure>
+      <figure data-full>
+        <img src="assets/prototipos/twine-01.png" alt="Mapa do protótipo Twine">
+        <figcaption><b>Mapa narrativo (Twine)</b>Estrutura de nós e ramificações da V03.</figcaption>
+      </figure>
+    </div>
+
+    <h3>🗺️ Desenhos e diagramas</h3>
+    <div class="gallery">
+      <figure data-full>
+        <img src="assets/diagramas/flowchart.png" alt="Flowchart da experiência">
+        <figcaption><b>Flowchart da experiência</b>Escolhas narrativas, variáveis e finais possíveis.</figcaption>
+      </figure>
+      <figure data-full>
+        <img src="assets/diagramas/loops.png" alt="Engagement loops">
+        <figcaption><b>Engagement loops</b>Trigger → Ação → Recompensa para os 4 comportamentos-alvo.</figcaption>
+      </figure>
+      <figure data-full>
+        <img src="assets/diagramas/personagens.png" alt="Desenho das personagens">
+        <figcaption><b>Personagens</b>Tiago, Smarty e Rui: estudos visuais.</figcaption>
+      </figure>
+    </div>
+
+    <h3>👥 Personagens</h3>
+    <div class="cards">
+      <div class="card c-blue"><div class="who">Protagonista</div><h4>Tu</h4><p>23 anos, primeiro emprego no Porto. O avatar reflete o estado financeiro.</p></div>
+      <div class="card c-green"><div class="who">Investimento fundamentado</div><h4>Smarty</h4><p>O assistente: «paga-te a ti primeiro», diversificação e horizonte longo.</p></div>
+      <div class="card c-gold"><div class="who">Consumo imediato</div><h4>Tiago</h4><p>O melhor amigo: jantares, festivais e uma viagem a Barcelona.</p></div>
+      <div class="card c-red"><div class="who">Especulação</div><h4>Rui</h4><p>O colega «investidor» das redes sociais, cheio de FOMO e de perdas escondidas.</p></div>
+    </div>
+
+    <h3>🎮 Elementos de gamificação</h3>
+    <div class="chips">
+      <span class="chip">Ciclo mensal com salário limitado</span>
+      <span class="chip">Pontos de literacia</span>
+      <span class="chip">Barra de meses cobertos (FE)</span>
+      <span class="chip">Badges: Almofada · Prevenido · Investidor paciente</span>
+      <span class="chip">Níveis: Aprendiz → Investidor Estratega</span>
+      <span class="chip">Desbloqueio de produtos por quiz</span>
+      <span class="chip">Eventos de mercado aleatórios</span>
+      <span class="chip">Streak de meses planeados</span>
+      <span class="chip">Epílogo «E daqui a 10 anos?»</span>
+    </div>
+
+    <h3>🛠️ Ferramentas</h3>
+    <div class="chips">
+      <span class="chip">Figma</span><span class="chip">Twine / Twinery</span><span class="chip">Vue.js</span><span class="chip">Pinia</span><span class="chip">JSON</span><span class="chip">GitHub Pages</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROGRESSO ===================== -->
+<section id="progresso">
+  <div class="wrap">
+    <h2><small>04 · Progresso</small>Estado do projeto</h2>
+    <p class="intro">Fases de entrega e trabalho em curso.</p>
+    <!-- EDITAR: mudar a classe para "done" (concluído), "now" (em curso) ou deixar vazia (por fazer) -->
+    <ul class="timeline">
+      <li class="done"><div class="date">1 de novembro de 2026</div><b>Parte A: gamificação e Framework 6D</b><br>Objetivos, comportamentos-alvo, personas, loops, SDT e elementos de jogo.</li>
+      <li class="now"><div class="date">Em curso</div><b>Parte B: narrativa multilinear</b><br>Premissa, personagens, flowchart, árvore de nós e protótipo Twine (V03).</li>
+      <li><div class="date">Semana 13</div><b>Playtesting</b><br>Testes cruzados entre pares, SUS/NES e matriz de iteração.</li>
+      <li><div class="date">3 de janeiro de 2027</div><b>Entrega final</b><br>GDD completo, protótipo funcional e vídeo de documentação.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== EQUIPA ===================== -->
+<section id="equipa">
+  <div class="wrap">
+    <h2><small>05 · Equipa</small>Grupo 23</h2>
+    <p class="intro">Unidade Curricular de Gamificação e Narrativas Interativas · LTDW · ESMAD, Politécnico do Porto.</p>
+    <div class="team">
+      <div class="member"><div class="avatar">GC</div><div><b>Gerson Castro</b></div></div>
+      <div class="member"><div class="avatar">PS</div><div><b>Paulo Santos</b></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>SmartCoin © 2026 · Grupo 23 · ESMAD · P.Porto</p>
+    <p>Projeto académico com fins exclusivamente educativos. Valores simulados; não constitui aconselhamento financeiro.</p>
+  </div>
+</footer>
+
+<div id="lb"><img alt=""><p></p></div>
+
+<script>
+  // Imagem em falta → mostra um marcador com o caminho onde deve ser colocada
+  document.querySelectorAll('figure img').forEach(function(img){
+    function ph(){
+      var d=document.createElement('div');
+      d.className='ph';
+      d.innerHTML='🖼️<span>Adicionar imagem em</span><code>'+img.getAttribute('src')+'</code>';
+      img.replaceWith(d);
+    }
+    if(img.complete && img.naturalWidth===0) ph(); else img.addEventListener('error',ph);
+  });
+
+  // Lightbox simples
+  var lb=document.getElementById('lb'), lbImg=lb.querySelector('img'), lbTxt=lb.querySelector('p');
+  document.querySelectorAll('figure[data-full]').forEach(function(f){
+    f.addEventListener('click',function(){
+      var img=f.querySelector('img'); if(!img) return;
+      lbImg.src=img.src; lbImg.alt=img.alt;
+      lbTxt.textContent=f.querySelector('figcaption b') ? f.querySelector('figcaption b').textContent : '';
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click',function(){lb.classList.remove('open')});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('open')});
+</script>
+</body>
+</html>
