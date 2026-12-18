@@ -2,23 +2,22 @@
 
 Aplicação gamificada de literacia financeira, feita em Twine 2 / SugarCube 2.37.3, para a UC Gamificação e Narrativas Interativas (ESMAD, Politécnico do Porto).
 
+- **Repositório:** https://github.com/gcastro1984/smartcoin
+- **Site:** https://gcastro1984.github.io/smartcoin/
+- **Questionário de teste:** https://gcastro1984.github.io/smartcoin/questionario.html
+- **Protótipo V07:** https://gcastro1984.github.io/smartcoin/prototipo/SmartCoin_V07.html
+
 ## O que está neste repositório
 
 | Pasta / ficheiro | O que é |
 |---|---|
-| `docs/index.html` | Página inicial do site (GitHub Pages) |
+| `docs/index.html` | Página inicial do site (GitHub Pages, publicado a partir da pasta `/docs` do ramo `main`) |
 | `docs/questionario.html` | Questionário de teste para os participantes, com a app V07 lá dentro. No fim gera um PDF com as respostas |
 | `docs/prototipo/SmartCoin_V07.html` | A aplicação, versão 7, para jogar sozinha |
 | `src/SmartCoin_V07_Full.twee` | Código-fonte da V07 (importar no Twine) |
 | `src/SmartCoin_alteracoes_V06_V07.md` | Alterações da V06 para a V07 |
 | `materiais/Recolha_respostas_Google_Sheets.gs` | Script para receber as respostas do questionário numa Google Sheet |
 | `materiais/SmartCoin_Playtesting_Codebook.csv` | Codebook das colunas das respostas |
-
-## Endereços (depois de ativar o GitHub Pages)
-
-- Site: `https://UTILIZADOR.github.io/REPOSITORIO/`
-- Questionário: `https://UTILIZADOR.github.io/REPOSITORIO/questionario.html`
-- App: `https://UTILIZADOR.github.io/REPOSITORIO/prototipo/SmartCoin_V07.html`
 
 ## Receber as respostas numa Google Sheet (opcional)
 
