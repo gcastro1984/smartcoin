@@ -94,6 +94,12 @@ As duas versões do questionário usam agora a V07: a do investigador (artefacto
   - Estes dados aparecem no PDF, no ecrã final do investigador, na área do investigador (totais de KPI 1 e KPI 2) e em 12 colunas novas do CSV, de `jogo_meses` a `kpi2_quizzes75`. O codebook foi atualizado com estas colunas.
 - O rascunho guardado no navegador mudou de chave (`..._draft_v7`), para um questionário a meio feito com a V06 não passar para a V07.
 
+### 8. Telemóvel e envio do PDF (18-12-2026)
+
+- **App no telemóvel.** Em ecrãs estreitos (até 600 px), a app passa a ocupar a largura toda e os campos ficam por baixo do texto de cada pergunta. As tabelas largas (por exemplo, a simulação de crédito) deslizam para o lado dentro da própria tabela, sem alargar a página. Antes, o campo do nome, no ecrã inicial, e as tabelas obrigavam a página a ficar mais larga do que o ecrã. Testado com um ano completo a 360 px de largura, sem nada a sair do ecrã.
+- **"Ecrã inteiro" no questionário.** No iPhone não é possível pôr uma página dentro de outra em ecrã inteiro. Por isso, o botão passa a alargar a app a todo o ecrã dentro da própria página, com uma barra "✕ Sair do ecrã inteiro" no topo.
+- **PDF no fim do questionário.** O participante descarrega o PDF com as suas respostas, como antes. A ideia de enviar também o PDF para o Google Drive foi testada e retirada a pedido da equipa: a Google Sheet recebe só as respostas.
+
 ## Testes feitos (browser, Playwright)
 
 - Questionário com 1300 €; em março escreveu-se 1800 € e em abril voltou a ser proposto 1300 €.

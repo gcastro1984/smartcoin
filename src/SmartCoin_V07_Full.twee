@@ -1844,3 +1844,20 @@ html[data-debug-view] .debug[data-name][data-type]::before,
 html[data-debug-view] .debug[data-name][data-type].nonvoid::after { background-color: #e1f3ea; color: #146b4b; font-size: .72em; padding: 0 .35em; border-radius: 3px; }
 
 @media screen and (max-width: 768px) { #story { margin-left: 3.5em; } .passage { padding: 1.3em 1.2em; } }
+/* Telemóvel (V07): ocupar a largura toda, campos e tabelas sem sair do ecrã */
+@media screen and (max-width: 600px) {
+  body { font-size: 16px; }
+  #story { margin: 0 0 0 2.6em; padding: .6em .5em 1.5em .3em; }
+  #passages { max-width: none; }
+  .passage { padding: 1.1em .95em; }
+  .passage input, .passage select, .passage textarea { min-width: 0 !important; max-width: 100%; box-sizing: border-box; }
+  .form label { flex-wrap: wrap; gap: .4em .8em; }
+  .form input, .form select { flex: 1 1 6em; }
+  .passage img, .passage svg, .passage canvas { max-width: 100%; height: auto; }
+  .tabela { font-size: .84em; display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tabela th, .tabela td { padding: .4em .4em; }
+  .tabela th { letter-spacing: 0; }
+  .passage pre, .passage code { white-space: pre-wrap; word-break: break-word; }
+  .toast { min-width: 0; max-width: calc(100vw - 2em); }
+  #ui-bar-toggle { font-size: 1.1em; }
+}
