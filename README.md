@@ -1,1 +1,32 @@
-# smartcoin
+# SmartCoin · Grupo 23
+
+Aplicação gamificada de literacia financeira, feita em Twine 2 / SugarCube 2.37.3, para a UC Gamificação e Narrativas Interativas (ESMAD, Politécnico do Porto).
+
+## O que está neste repositório
+
+| Pasta / ficheiro | O que é |
+|---|---|
+| `docs/index.html` | Página inicial do site (GitHub Pages) |
+| `docs/questionario.html` | Questionário de teste para os participantes, com a app V07 lá dentro. No fim gera um PDF com as respostas |
+| `docs/prototipo/SmartCoin_V07.html` | A aplicação, versão 7, para jogar sozinha |
+| `src/SmartCoin_V07_Full.twee` | Código-fonte da V07 (importar no Twine) |
+| `src/SmartCoin_alteracoes_V06_V07.md` | Alterações da V06 para a V07 |
+| `materiais/Recolha_respostas_Google_Sheets.gs` | Script para receber as respostas do questionário numa Google Sheet |
+| `materiais/SmartCoin_Playtesting_Codebook.csv` | Codebook das colunas das respostas |
+
+## Endereços (depois de ativar o GitHub Pages)
+
+- Site: `https://UTILIZADOR.github.io/REPOSITORIO/`
+- Questionário: `https://UTILIZADOR.github.io/REPOSITORIO/questionario.html`
+- App: `https://UTILIZADOR.github.io/REPOSITORIO/prototipo/SmartCoin_V07.html`
+
+## Receber as respostas numa Google Sheet (opcional)
+
+1. Seguir os passos no início de `materiais/Recolha_respostas_Google_Sheets.gs`.
+2. No GitHub, abrir `docs/questionario.html`, carregar no lápis (Edit) e colar o URL que termina em `/exec` na linha `<meta name="sc-endpoint" content="">`, perto do topo. Fazer *Commit changes*.
+
+Sem este URL, cada participante fica só com o PDF e o CSV no seu dispositivo, e tem de os enviar à equipa.
+
+## Nota
+
+A aplicação é educativa e não constitui aconselhamento financeiro.

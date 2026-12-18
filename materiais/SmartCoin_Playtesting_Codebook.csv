@@ -1,0 +1,47 @@
+id_coluna;momento;inquerito;n;pergunta;escala;codificacao;invertido;subescala
+g1;Antes do teste;1 · Dados gerais;1;Idade;Escolha única;1=Menos de 18 | 2=18–24 | 3=25–34 | 4=35–44 | 5=45–54 | 6=55 ou mais;Não;
+g2;Antes do teste;1 · Dados gerais;2;Costuma usar aplicações digitais?;Escolha única;1=Nunca | 2=Raramente | 3=Às vezes | 4=Frequentemente | 5=Diariamente;Não;
+g3;Antes do teste;1 · Dados gerais;3;Como avalia o seu conhecimento atual sobre Literacia Financeira?;Escolha única;1=Nenhum | 2=Pouco | 3=Razoável | 4=Bom | 5=Muito bom;Não;
+g4;Antes do teste;1 · Dados gerais;4;Costuma usar aplicações para registar gastos ou despesas?;Escolha única;1=Nunca | 2=Raramente | 3=Às vezes | 4=Frequentemente | 5=Diariamente;Não;
+g5;Antes do teste;1 · Dados gerais;5;Tem conhecimento de regras de distribuição de salário?;Escolha única;1=Nunca | 2=Raramente | 3=Às vezes | 4=Frequentemente | 5=Diariamente;Não;
+g6;Antes do teste;1 · Dados gerais;6;Como avalia o seu conhecimento sobre produtos financeiros (Crédito, Certificados de Aforro, PPRs, ETFs, Cripto)?;Escolha única;1=Nenhum | 2=Pouco | 3=Razoável | 4=Bom | 5=Muito bom;Não;
+nes1;Depois do teste;2A · NES;1;Em certos momentos, tive dificuldade em perceber o que se estava a passar na aplicação.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Sim (8 − x);Compreensão narrativa
+nes2;Depois do teste;2A · NES;2;A minha compreensão das personagens não é clara.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Sim (8 − x);Compreensão narrativa
+nes3;Depois do teste;2A · NES;3;Tive dificuldade em reconhecer o fio da história.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Sim (8 − x);Compreensão narrativa
+nes4;Depois do teste;2A · NES;4;Dei por mim com a mente a divagar enquanto utilizava a aplicação.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Sim (8 − x);Foco de atenção
+nes5;Depois do teste;2A · NES;5;Enquanto utilizava a aplicação, dei por mim a pensar noutras coisas.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Sim (8 − x);Foco de atenção
+nes6;Depois do teste;2A · NES;6;Tive dificuldade em manter a atenção na aplicação.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Sim (8 − x);Foco de atenção
+nes7;Depois do teste;2A · NES;7;Enquanto utilizava a aplicação, o meu corpo estava na sala, mas a minha mente estava dentro do mundo criado pela história.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Não;Presença narrativa
+nes8;Depois do teste;2A · NES;8;A aplicação criou um mundo novo, e esse mundo desapareceu de repente quando terminei de a utilizar.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Não;Presença narrativa
+nes9;Depois do teste;2A · NES;9;Por vezes, enquanto utilizava a aplicação, o mundo da história esteve mais próximo de mim do que o mundo real.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Não;Presença narrativa
+nes10;Depois do teste;2A · NES;10;A história afetou-me emocionalmente.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Não;Envolvimento emocional
+nes11;Depois do teste;2A · NES;11;Enquanto utilizava a aplicação, quando uma personagem principal tinha sucesso, eu sentia-me feliz e, quando sofria de alguma forma, eu sentia-me triste.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Não;Envolvimento emocional
+nes12;Depois do teste;2A · NES;12;Senti pena de algumas das personagens da aplicação.;Likert 1–7;1=Discordo totalmente · 4=Neutro · 7=Concordo totalmente;Não;Envolvimento emocional
+sus1;Depois do teste;2B · SUS;1;Acho que gostaria de utilizar esta aplicação com frequência.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Não (ímpar: x − 1);SUS
+sus2;Depois do teste;2B · SUS;2;Achei a aplicação desnecessariamente complexa.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Sim (par: 5 − x);SUS
+sus3;Depois do teste;2B · SUS;3;Achei a aplicação fácil de utilizar.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Não (ímpar: x − 1);SUS
+sus4;Depois do teste;2B · SUS;4;Acho que precisaria da ajuda de um técnico para conseguir utilizar esta aplicação.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Sim (par: 5 − x);SUS
+sus5;Depois do teste;2B · SUS;5;Achei que as várias funções desta aplicação estavam bem integradas.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Não (ímpar: x − 1);SUS
+sus6;Depois do teste;2B · SUS;6;Achei que havia demasiada incoerência nesta aplicação.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Sim (par: 5 − x);SUS
+sus7;Depois do teste;2B · SUS;7;Imagino que a maioria das pessoas aprenderia a utilizar esta aplicação muito rapidamente.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Não (ímpar: x − 1);SUS
+sus8;Depois do teste;2B · SUS;8;Achei a aplicação muito complicada de utilizar.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Sim (par: 5 − x);SUS
+sus9;Depois do teste;2B · SUS;9;Senti-me muito confiante a utilizar a aplicação.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Não (ímpar: x − 1);SUS
+sus10;Depois do teste;2B · SUS;10;Precisei de aprender muitas coisas antes de conseguir começar a utilizar esta aplicação.;Likert 1–5;1=Discordo totalmente · 5=Concordo totalmente;Sim (par: 5 − x);SUS
+pos_g5;Final (repetição);1 · Dados gerais;5;Tem conhecimento de regras de distribuição de salário?;Escolha única;1=Nunca | 2=Raramente | 3=Às vezes | 4=Frequentemente | 5=Diariamente;Não;Comparação antes/depois
+pos_g6;Final (repetição);1 · Dados gerais;6;Como avalia o seu conhecimento sobre produtos financeiros (Crédito, Certificados de Aforro, PPRs, ETFs, Cripto)?;Escolha única;1=Nenhum | 2=Pouco | 3=Razoável | 4=Bom | 5=Muito bom;Não;Comparação antes/depois
+SUS;Calculado;Pontuação;;"Soma dos 10 itens convertidos × 2,5 (0–100; referência 68)";;;;
+NES_total;Calculado;Pontuação;;Média dos 12 itens (1–7) após inversão dos itens 1–6;;;;
+delta_g5;Calculado;Pontuação;;pos_g5 − g5;;;;
+delta_g6;Calculado;Pontuação;;pos_g6 − g6;;;;
+jogo_meses;Fim do teste (lido da app);Indicadores do jogo;;Meses registados no SmartCoin durante o teste ($mesesRegistados);Número;0 ou mais;Não;Envolvimento
+jogo_fundo_meses;Fim do teste (lido da app);Indicadores do jogo;;Fundo de emergência em meses de despesas ($mesesFundo);Número decimal;0 ou mais;Não;Objetivo 1
+jogo_quiz_etf;Fim do teste (lido da app);Indicadores do jogo;;Melhor resultado no quiz de ETF ($quizzes.etf);Percentagem;0–100;Não;Objetivo 2
+jogo_quiz_ppr;Fim do teste (lido da app);Indicadores do jogo;;Melhor resultado no quiz de PPR ($quizzes.ppr);Percentagem;0–100;Não;Objetivo 2
+jogo_nivel;Fim do teste (lido da app);Indicadores do jogo;;Nível atingido ($nivel);Ordinal 1–4;1=Aprendiz | 2=Poupador | 3=Investidor | 4=Investidor Estratega;Não;Progressão
+jogo_xp;Fim do teste (lido da app);Indicadores do jogo;;Pontos de experiência ($xp);Número;0 ou mais;Não;Progressão
+jogo_conquistas;Fim do teste (lido da app);Indicadores do jogo;;Conquistas ganhas ($conquistas.length);Número;0–17;Não;Progressão
+jogo_patrimonio;Fim do teste (lido da app);Indicadores do jogo;;Património no fim, em euros ($patrimonio);Número;euros;Não;Resultado
+jogo_divida;Fim do teste (lido da app);Indicadores do jogo;;Prestações em dívida, em euros ($divida);Número;euros;Não;Comportamento 2.2
+jogo_vendas;Fim do teste (lido da app);Indicadores do jogo;;Vendas de investimentos durante quedas ($vendas.length);Número;0 ou mais;Não;Comportamento 2.2
+kpi1_fundo3;Calculado;KPI do GDD;;Atingiu um fundo de 3 meses de despesas (jogo_fundo_meses >= 3);Binário;1=Sim | 0=Não | vazio=sem dados do jogo;Não;Objetivo 1
+kpi2_quizzes75;Calculado;KPI do GDD;;Teve 75% ou mais nos dois quizzes (ETF e PPR);Binário;1=Sim | 0=Não | vazio=sem dados do jogo;Não;Objetivo 2

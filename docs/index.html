@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartCoin · Grupo 23</title>
+<style>
+:root{--verde:#0c7650;--tinta:#16201b;--mut:#5b6470;--fundo:#f6f7f4;--cartao:#fff;--linha:#e2e5e8}
+@media (prefers-color-scheme:dark){:root{--tinta:#eef1ee;--mut:#a5adb5;--fundo:#111517;--cartao:#1a2023;--linha:#2b3236}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fundo);color:var(--tinta)}
+header{background:var(--verde);color:#fff;padding:36px 20px 30px}
+header div,main,footer{max-width:760px;margin:0 auto}
+h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+header p{margin:0;opacity:.9}
+main{padding:24px 20px}
+.cartao{display:block;background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:18px 20px;margin:0 0 14px;text-decoration:none;color:inherit}
+.cartao:hover,.cartao:focus-visible{border-color:var(--verde);outline:none}
+.cartao b{display:block;font-size:19px;color:var(--verde);margin-bottom:4px}
+@media (prefers-color-scheme:dark){.cartao b{color:#4fc597}}
+.cartao span{color:var(--mut);font-size:15px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:26px 0 10px}
+footer{padding:10px 20px 40px;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>SmartCoin</h1>
+<p>Aplicação gamificada de literacia financeira · GNI · Grupo 23 · ESMAD, Politécnico do Porto</p>
+</div></header>
+<main>
+<h2>Participar no teste</h2>
+<a class="cartao" href="questionario.html"><b>Responder ao questionário →</b><span>Cerca de 20 minutos: algumas perguntas, testar a aplicação e mais algumas perguntas no fim. Respostas anónimas.</span></a>
+<h2>Protótipo</h2>
+<a class="cartao" href="prototipo/SmartCoin_V07.html"><b>Jogar o SmartCoin (versão 7)</b><span>Doze meses do primeiro salário: decidir, poupar, investir e enfrentar imprevistos.</span></a>
+</main>
+<footer>A aplicação é educativa e não constitui aconselhamento financeiro.</footer>
+</body>
+</html>
