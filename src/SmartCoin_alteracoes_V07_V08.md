@@ -1,6 +1,6 @@
 # SmartCoin · Alterações da V07 para a V08
 
-**Grupo 23 · Gamificação e Narrativas Interativas (ESMAD)** · 21 de dezembro de 2026
+**Grupo 23 · Gamificação e Narrativas Interativas (FMAD - Universidade Técnica do Porto)** · 21 de dezembro de 2026
 
 A V08 responde ao feedback da 1.ª fase do GDD. A sintaxe, as variáveis e a arquitetura da V07 mantêm-se: SugarCube 2.37.3, ciclo mensal, centro de dilemas por prioridade e storylets. Só se acrescentaram duas passagens: **D02 Porquê** e **D18 Um mês depois da queda**.
 

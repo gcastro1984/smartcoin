@@ -104,7 +104,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start}
 footer{border-top:1px solid var(--line);padding:18px 0;color:var(--mut);font-size:14px}
 footer button{background:none;border:0;color:var(--g);font-weight:700;cursor:pointer;min-height:44px;text-decoration:underline}
 </style>
-<footer><div class="wrap">GNI · Grupo 23 · ESMAD, Politécnico do Porto · SmartCoin. Respostas anónimas, usadas apenas neste trabalho académico. A aplicação é educativa e não constitui aconselhamento financeiro.</div></footer>
+<footer><div class="wrap">GNI · Grupo 23 · FMAD - Universidade Técnica do Porto · SmartCoin. Respostas anónimas, usadas apenas neste trabalho académico. A aplicação é educativa e não constitui aconselhamento financeiro.</div></footer>
 
 <script>/* jsPDF 4.2.1 (MIT) */
 /** @license
@@ -527,7 +527,7 @@ const navBtns=(back=true,label='Continuar')=>`<p class="err" id="err" role="aler
 
 const views=[
 ()=>`<span class="tag">Antes de começar</span><h1>Obrigado por participar neste teste.</h1>
-<p class="lead">Vai utilizar o SmartCoin (versão 7), uma aplicação de literacia financeira ainda em desenvolvimento, no âmbito da UC de Gamificação e Narrativas Interativas (ESMAD · P.Porto). Primeiro responde a algumas perguntas, depois testa a aplicação e no fim responde a mais algumas.</p>
+<p class="lead">Vai utilizar o SmartCoin (versão 7), uma aplicação de literacia financeira ainda em desenvolvimento, no âmbito da UC de Gamificação e Narrativas Interativas (FMAD - Universidade Técnica do Porto). Primeiro responde a algumas perguntas, depois testa a aplicação e no fim responde a mais algumas.</p>
 <p class="lead">Estamos a avaliar a aplicação, não a si: não há respostas certas nem erradas, e as dificuldades que encontrar são exatamente o que queremos descobrir.</p>
 <div class="panel"><h2>Consentimento informado</h2>
 <p>A sessão demora no máximo 20 minutos. As respostas são anónimas e serão usadas apenas neste trabalho académico. Pode desistir a qualquer momento, sem ter de dar qualquer justificação. Se a sessão for gravada, a gravação será apagada depois da análise.</p>
@@ -693,7 +693,7 @@ function pdfDoc(s,completo){
  doc.setFillColor(...VERDE);doc.rect(0,0,W,26,'F');doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(255,255,255);
  doc.text(limpa('SmartCoin - Respostas ao questionário de teste'),M,12);doc.setFontSize(10);doc.setFont('helvetica','normal');
  doc.text(limpa(`Aplicação: SmartCoin versão 7 · Código: ${s.code} · ${s.date}`),M,19);y=34;
- txt('GNI · Grupo 23 · ESMAD, Politécnico do Porto. Documento gerado automaticamente no fim do questionário. A aplicação é educativa e não constitui aconselhamento financeiro.',{size:8.5,cor:CINZA,after:3});
+ txt('GNI · Grupo 23 · FMAD - Universidade Técnica do Porto. Documento gerado automaticamente no fim do questionário. A aplicação é educativa e não constitui aconselhamento financeiro.',{size:8.5,cor:CINZA,after:3});
  titulo('Sessão e consentimento');
  par('Código da resposta',s.code);par('Data',s.date);
  if(s.start)par('Hora de início',s.start);if(s.end)par('Hora de fim',s.end);if(s.inv)par('Investigador(es)',s.inv);

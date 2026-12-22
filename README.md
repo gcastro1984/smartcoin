@@ -1,6 +1,6 @@
 # SmartCoin · Grupo 23
 
-Aplicação gamificada de literacia financeira, feita em Twine 2 / SugarCube 2.37.3, para a UC Gamificação e Narrativas Interativas (ESMAD, Politécnico do Porto).
+Aplicação gamificada de literacia financeira, feita em Twine 2 / SugarCube 2.37.3, para a UC Gamificação e Narrativas Interativas (FMAD - Universidade Técnica do Porto).
 
 - **Repositório:** https://github.com/gcastro1984/smartcoin
 - **Site:** https://gcastro1984.github.io/smartcoin/
