@@ -100,6 +100,16 @@ As duas versões do questionário usam agora a V07: a do investigador (artefacto
 - **"Ecrã inteiro" no questionário.** No iPhone não é possível pôr uma página dentro de outra em ecrã inteiro. Por isso, o botão passa a alargar a app a todo o ecrã dentro da própria página, com uma barra "✕ Sair do ecrã inteiro" no topo.
 - **PDF no fim do questionário.** O participante descarrega o PDF com as suas respostas, como antes. A ideia de enviar também o PDF para o Google Drive foi testada e retirada a pedido da equipa: a Google Sheet recebe só as respostas.
 
+### 9. Perguntas qualitativas no questionário (18-12-2026)
+
+No fim do questionário, depois de Q5 e Q6, entram as 3 perguntas do documento "GNI · playtesting · 3 perguntas qualitativas", com o mesmo texto:
+
+1. Do que é que gostou mais na aplicação? (obrigatória)
+2. O que é que o/a frustrou ou confundiu? (obrigatória)
+3. Outros comentários ou sugestões. (opcional)
+
+As respostas aparecem no PDF ("Parte 5 · Comentários sobre a aplicação"), no ecrã final do investigador, no CSV e na Google Sheet, em três colunas novas: `aberta_gostou`, `aberta_frustrou` e `aberta_comentarios`. No CSV, as quebras de linha passam a " / " e o ponto e vírgula passa a vírgula, para não partir as colunas. O codebook tem as três colunas novas. São a parte qualitativa pedida na secção 12.2 do GDD e a fonte da matriz de iteração da 12.3.
+
 ## Testes feitos (browser, Playwright)
 
 - Questionário com 1300 €; em março escreveu-se 1800 € e em abril voltou a ser proposto 1300 €.

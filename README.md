@@ -5,17 +5,18 @@ Aplicação gamificada de literacia financeira, feita em Twine 2 / SugarCube 2.3
 - **Repositório:** https://github.com/gcastro1984/smartcoin
 - **Site:** https://gcastro1984.github.io/smartcoin/
 - **Questionário de teste:** https://gcastro1984.github.io/smartcoin/questionario.html
-- **Protótipo V07:** https://gcastro1984.github.io/smartcoin/prototipo/SmartCoin_V07.html
+- **Protótipo V08:** https://gcastro1984.github.io/smartcoin/prototipo/SmartCoin_V08.html
 
 ## O que está neste repositório
 
 | Pasta / ficheiro | O que é |
 |---|---|
 | `docs/index.html` | Página inicial do site (GitHub Pages, publicado a partir da pasta `/docs` do ramo `main`) |
-| `docs/questionario.html` | Questionário de teste para os participantes, com a app V07 lá dentro. No fim gera um PDF com as respostas |
-| `docs/prototipo/SmartCoin_V07.html` | A aplicação, versão 7, para jogar sozinha |
-| `src/SmartCoin_V07_Full.twee` | Código-fonte da V07 (importar no Twine) |
+| `docs/questionario.html` | Questionário de teste para os participantes, com a app V08 lá dentro. No fim gera um PDF com as respostas |
+| `docs/prototipo/SmartCoin_V08.html` | A aplicação, versão 8, para jogar sozinha |
+| `src/SmartCoin_V08_Full.twee` | Código-fonte da V08 (importar no Twine) |
 | `src/SmartCoin_alteracoes_V06_V07.md` | Alterações da V06 para a V07 |
+| `src/SmartCoin_alteracoes_V07_V08.md` | Alterações da V07 para a V08 (feedback da 1.ª fase) |
 | `materiais/Recolha_respostas_Google_Sheets.gs` | Script para receber as respostas do questionário numa Google Sheet |
 | `materiais/SmartCoin_Playtesting_Codebook.csv` | Codebook das colunas das respostas |
 

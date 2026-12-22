@@ -1,0 +1,2002 @@
+:: StoryTitle
+SmartCoin
+
+:: StoryData
+{
+  "ifid": "962019DD-1F13-42FC-BC56-D52F2A4EC448",
+  "format": "SugarCube",
+  "format-version": "2.37.3",
+  "start": "Início",
+  "tag-colors": {
+    "ajuda": "yellow",
+    "ciclo": "blue",
+    "storylet": "green",
+    "dilema": "purple",
+    "quiz": "orange"
+  },
+  "zoom": 0.6
+}
+
+:: LEIA-ME [ajuda] {"position": "50,50", "size": "100,100"}
+/* ============================================================================
+   SMARTCOIN · APLICAÇÃO GAMIFICADA DE LITERACIA FINANCEIRA (SugarCube)
+   Construída sobre o template "Hábitos Verdes": a mesma organização, a mesma
+   sintaxe e os mesmos nomes de funções, mas com CICLOS MENSAIS E ANUAIS.
+   Esta passagem não aparece na aplicação — é só um guia.
+   ============================================================================
+
+   COMO ESTÁ ORGANIZADO (olha para o mapa do Twine)
+
+   🔵 CICLO DO MÊS (tag "ciclo", faixa azul) — a linha do meio:
+        Novo mês → Registar → Resultados → Dilema do mês → Fim do mês
+                                                              ↓
+                       (de 12 em 12 meses)  Balanço anual ←───┘
+      "Registar"     = distribuir o salário (regra 50/30/20 ou outra).
+      "Resultados"   = mostra essa distribuição e aplica as regras do jogo.
+      "Dilema do mês"= aparece UM dilema, escolhido pelas decisões anteriores.
+      "Fim do mês"   = balanço mensal (mercado, juros, inflação, feedback).
+      Do "Fim do mês" a seta volta ao "Novo mês". Ao fim de 12 meses vem o
+      "Balanço anual"; para continuar, o utilizador refaz o "Questionário"
+      (o perfil pode ter mudado) e o novo ano parte do balanço anterior.
+
+   🟣 DILEMAS (tag "dilema", faixa roxa) — D01 a D17. Um por mês.
+      As condições estão TODAS em "Dilema do mês", uma por linha, por ordem
+      de prioridade: aparece o PRIMEIRO dilema cuja condição é verdadeira.
+      Cada escolha muda variáveis e escreve $feedback; volta ao "Dilema do mês".
+
+   🟢 STORYLETS (tag "storylet", faixa verde) — S01 a S12: novidades curtas
+      (dicas, recompensas, avisos) que aparecem por baixo do dilema.
+
+   🟡 AJUDA (tag "ajuda", faixa amarela) — guias e modelos, nunca aparecem.
+
+   Nota: nos exemplos abaixo os parênteses retos aparecem separados  [ [ ... ] ]
+   para o Twine não desenhar setas a partir deste guia.
+
+   ---------------------------------------------------------------------------
+   1) CRIAR UM DILEMA NOVO (3 passos)
+      a) Copia a passagem "MODELO dilema", muda-lhe o nome (ex.: "D18 Carro
+         novo") e escreve o texto e as escolhas. Deixa a tag dilema.
+      b) Em "Dilema do mês", acrescenta UMA linha no sítio da prioridade certa:
+            <<if not _ok and novo("D18 Carro novo") and $ano gte 2>><<set _ok to true>>[ [🚗 Um carro novo?->D18 Carro novo] ]<</if>>
+      c) Cada escolha volta ao dilema do mês e explica a decisão:
+            [ [Comprar a pronto->Dilema do mês][pagar(8000, "liquidez"); $feedback to "..."] ]
+
+      Funções úteis nas condições:
+        novo("Nome")        → nunca foi visto (aparece 1 vez)
+        naoEsteMes("Nome")  → ainda não foi visto este mês
+        naoEsteAno("Nome")  → ainda não foi visto este ano
+        mesDoAno()          → 1 = janeiro ... 12 = dezembro (igual a $mes)
+        mesesFundo()        → meses de despesas cobertos pelo fundo
+        investido()         → valor em ETF + PPR + cripto
+        $ano  $mes  $mesTotal  $sequencia  $nivel  $xp  $perfil  $bemEstar ...
+        $esteMes.taxa       → % do salário poupada este mês
+
+   2) ESCOLHAS QUE MUDAM VARIÁVEIS (dentro de um dilema)
+          [ [Ir com o orçamento de desejos->Dilema do mês][pagar(45, "desejos"); bemEstar(10)] ]
+          [ [Recusar->Dilema do mês][$xp += 20; ganhar("cetico")] ]
+      Vários efeitos? Separa-os com ;
+      pagar(valor, origem): origem = "desejos", "liquidez" ou "fundo". Se não
+      chegar, o que faltar vai para o cartão de crédito em 12 prestações.
+      Pagamentos a crédito escolhidos pelo utilizador (cartão ou prestações):
+          [ [Pagar com o cartão->Pagamento a crédito][pedirCredito(130, "Festival", "cartao", "consumo", "Foste a crédito.", false, 12)] ]
+      A passagem "Pagamento a crédito" mostra o custo real e pede 3 a 12 prestações.
+
+   3) MUDAR A DISTRIBUIÇÃO DO SALÁRIO
+      Passagem "Registar": cada campo é uma linha
+          <<numberbox "_nec" _nec>> necessidades (%)
+      e o botão "Guardar" passa os valores para $plano. As contas (€, XP,
+      sequência, bem-estar) estão em "Resultados".
+
+   4) VARIÁVEIS NA BARRA LATERAL (passagem StoryCaption)
+          <<mostrar "patrimonio" "💶 Património" " €">>
+          <<mostrar "bemEstar" "😊 Bem-estar" "" 100>>   (com barra até 100)
+
+   5) CONQUISTAS (BADGES) — passagem StoryInit
+          <<novaConquista "id" "🏅" "Nome" "Descrição" "condição (opcional)">>
+      Com condição: verificada sozinha depois de cada passagem.
+      Sem condição: <<ganhar "id">> numa passagem, ou ganhar("id") num link.
+
+   6) PERSONAGENS
+          <<fala "tiago">>bora jantar?<</fala>>    (tiago, rui, smarty, loja)
+
+   7) GRÁFICO DOS ÚLTIMOS 12 MESES
+          <<grafico "patrimonio" "💶 Património" "€">>
+      (usa os meses guardados em $historico na passagem "Fim do mês")
+
+   8) CRÉDITO, PRESTAÇÕES E SAÚDE FINANCEIRA
+      No início de cada mês o utilizador confirma o vencimento e as despesas fixas
+      (passagem "Novo mês"; propostos: o salário habitual e as despesas do mês anterior).
+      Cartão de crédito e compras a prestações passam pela passagem
+      "Pagamento a crédito": custo real para 3 a 12 prestações e escolha.
+      As prestações ficam em $prestacoes e são retiradas ao salário no mês seguinte.
+      <<saude>> mostra o nível: Saudável, Estável, Em risco ou Falido
+      (falido = despesas fixas + prestações acima do salário; a página fica "pesada").
+
+   9) SALÁRIO (V07)
+      O salário habitual ($salarioBase) é pedido no "Questionário". Em cada "Novo mês"
+      aparece por omissão; se nesse mês o utilizador recebeu outro valor, altera-o
+      (só conta para esse mês) ou marca "passa a ser o meu salário habitual".
+      $salario = vencimento DESTE mês · $salarioBase = salário habitual.
+
+   10) QUIZZES DE PRODUTO (V07 · comportamento 2.1)
+      ETF e PPR começam bloqueados ($desbloqueado). Enquanto estiverem bloqueados,
+      a parte da poupança a investir vai para o fundo de emergência.
+      Com o fundo a cobrir 1 mês, aparecem nas novidades "Q01 Quiz ETF" e
+      "Q02 Quiz PPR" (tags storylet e quiz). 75% ou mais desbloqueia o produto.
+      A passagem "Resultado do quiz" corrige qualquer quiz; as respostas certas e
+      as explicações estão em StoryInit (setup.gabarito). Melhor resultado em $quizzes.
+
+   11) NÍVEIS DE LITERACIA (V07)
+      Nomes em StoryInit (setup.niveis): Aprendiz, Poupador, Investidor,
+      Investidor Estratega. O nível é calculado por nivelDe($xp) ($xpPorNivel por
+      nível); o último exige também mestria(): fundo de 3 meses e os dois quizzes
+      com 75% ou mais (os KPI dos objetivos 1 e 2).
+
+   12) QUEDA, LIQUIDEZ E O MÊS SEGUINTE (V08 · feedback da 1.ª fase)
+      "D02 Queda nos mercados" guarda a queda em $queda: a carteira depois da queda,
+      o fundo, a conta e um compromisso para o mês seguinte (o portátil, compromissoQueda()).
+      Se o fundo e a conta não chegam ($queda.falta > 0), o jogador precisa de liquidez.
+      As opções não dão XP. Em "D02 Porquê" o jogador escolhe a razão; razaoQueda() compara
+      a razão com a situação: só uma decisão coerente dá XP e a conquista "Decisão informada".
+      "D18 Um mês depois da queda" mostra manter e vender calculados a partir da MESMA
+      carteira e do MESMO mercado ($queda.mult, guardado no "Fim do mês") e traz o portátil.
+
+   13) DICAS COM REGRA DE ENTRADA E DE SAÍDA (V08 · GDD 6.2)
+      $dicas conta as dicas mostradas. S04 Mês difícil: dois meses seguidos abaixo da meta;
+      no máximo 2 vezes e nunca com a meta já em 10%. Explicação do Smarty na queda: até à
+      primeira decisão informada. Aviso do fundo no imprevisto: até pagares um imprevisto
+      com o fundo ($dicas.fundoUsado).
+
+   14) TESTAR
+      Cada volta ao ciclo é um mês. Botão Play = ver como o utilizador.
+      Botão Test = modo debug. Os valores são simulados e pedagógicos.
+============================================================================ */
+
+
+:: MODELO dilema [ajuda dilema] {"position": "900,1000", "size": "100,100"}
+/* MODELO: copia esta passagem para criar um dilema novo.
+   Depois acrescenta a condição dele em "Dilema do mês". */
+<h2>🤔 Título do dilema</h2>
+<<fala "tiago">>Mensagem de quem traz o dilema.<</fala>>
+Descreve a situação e o valor em jogo.
+
+[[Opção A->Dilema do mês][$xp += 10; $feedback to "Explica o que aconteceu e porquê."; $feedbackBom to true]]
+[[Opção B->Dilema do mês][$feedback to "Explica o que aconteceu e porquê."; $feedbackBom to false]]
+
+
+:: StoryInit [sistema] {"position": "50,1000", "size": "100,100"}
+/* ===== VARIÁVEIS: valores iniciais ===== */
+<<set $nome to "">>
+<<set $ano to 1>>
+<<set $mes to 1>>                 /* 1 = janeiro ... 12 = dezembro */
+<<set $mesTotal to 1>>            /* meses desde o início (não volta a 1) */
+<<set $xp to 0>>
+<<set $nivel to 1>>
+<<set $xpPorNivel to 250>>        /* XP necessário para cada nível */
+<<set $sequencia to 0>>           /* meses seguidos a cumprir a meta de poupança */
+<<set $melhorSequencia to 0>>
+<<set $escudos to 0>>             /* protegem a sequência num mês falhado */
+<<set $mesesRegistados to 0>>
+<<set $anosCompletos to 0>>
+
+/* Salário e metas (GDD 8.1: 23 anos, Porto, 1.100 € líquidos) */
+<<set $salarioBase to 1100>>     /* salário habitual: indicado no questionário */
+<<set $salario to 1100>>         /* vencimento DESTE mês (proposto: o salário habitual) */
+<<set $despesasFixas to 550>>     /* valor proposto; indicado em cada mês (quarto, comida, transportes) */
+<<set $metaPoupanca to 20>>       /* % do salário */
+<<set $metaFundo to 3>>           /* meses de despesas no fundo de emergência */
+
+/* Perfil de investidor (questionário) */
+<<set $perfil to "moderado">>
+<<set $perfilAnterior to "">>
+<<set $motivacao to "philanthropist">>
+<<set $historicoPerfil to []>>
+
+/* Dinheiro (em €) */
+<<set $fundo to 0>>               /* fundo de emergência */
+<<set $liquidez to 0>>            /* conta à ordem, a 0% */
+<<set $depositos to 0>>
+<<set $certificados to 0>>
+<<set $etf to 0>>
+<<set $ppr to 0>>
+<<set $cripto to 0>>
+<<set $divida to 0>>              /* calculada: total em falta de todas as prestações */
+<<set $prestacoes to []>>         /* planos de prestações: cartão (TAEG 15,9%) ou loja (sem juros), 3 a 12 meses */
+<<set $prestacoesMes to 0>>       /* calculada: prestações a pagar no próximo mês */
+<<set $credito to null>>          /* pagamento a crédito à espera de confirmação */
+<<set $avisoCredito to "">>
+<<set $aposta to { valor: 0, custo: 0, meses: 0 }>>   /* a moeda do Rui */
+<<set $irsReceber to 0>>
+<<set $orcamentoDesejos to 0>>
+<<set $destinoPoupanca to "fundo">>   /* para onde vai a poupança quando o fundo está completo */
+<<set $emprestimo to { valor: 0, mes: 0 }>>
+<<set $saidaTiago to -10>>       /* mês em que saiu com o Tiago (S12): no mês seguinte a storylet não volta */
+<<set $destinoExcesso to "">>     /* destino do excedente das necessidades: escolhido uma vez, muda-se no Registar */
+<<set $recuperacao to 0>>
+<<set $quedaEsteMes to null>>
+<<set $queda to null>>               /* V08: última queda (carteira, compromisso, decisão, razão, mês seguinte) */
+<<set $decisoesInformadas to 0>>     /* V08: decisões coerentes com a situação numa queda */
+<<set $dicas to { s04: 0, fundoUsado: false }>>   /* V08: regras de saída das dicas */
+<<set $vendas to []>>
+<<set $bemEstar to 60>>           /* vida social, 0 a 100 */
+
+/* Indicadores calculados sozinhos depois de cada passagem (função atualizar) */
+<<set $patrimonio to 0>>
+<<set $mesesFundo to 0>>
+<<set $investido to 0>>
+
+/* Totais acumulados */
+<<set $totalPoupado to 0>>
+<<set $totalInvestido to 0>>
+<<set $totalApostado to 0>>
+<<set $perdaInflacao to 0>>
+
+/* O plano de distribuição, o mês atual e o histórico (um registo por mês) */
+<<set $plano to { nec: 50, des: 30, pou: 20, fe: 100 }>>
+<<set $esteMes to { salario: 1100, nec: 0, des: 0, pou: 0, taxa: 0, fe: 0, crescer: 0, apostar: 0, consumo: 0, imprevisto: 0 }>>
+<<set $historico to []>>
+<<set $balancos to []>>           /* um balanço por ano */
+<<set $metasRevistas to 1>>
+
+/* Variáveis usadas pelos dilemas e storylets */
+<<set $foco to "">>
+<<set $desafio to false>>
+<<set $nivelVisto to 1>>
+<<set $vistas to {}>>             /* storylets e dilemas vistos (preenchido automaticamente) */
+<<set $dilemaMes to 0>>
+<<set $feedback to "">>
+<<set $feedbackBom to true>>
+
+/* Produtos e quizzes (comportamento 2.1): ETF e PPR desbloqueiam com 75% ou mais */
+<<set $desbloqueado to { etf: false, ppr: false }>>
+<<set $quizzes to { etf: 0, ppr: 0 }>>   /* melhor resultado em % */
+<<set $quiz to { id: "", r: [] }>>
+
+/* ===== NÍVEIS DE LITERACIA (GDD 7.1: Aprendiz → Investidor Estratega) ===== */
+<<set setup.niveis to ["Aprendiz", "Poupador", "Investidor", "Investidor Estratega"]>>
+
+/* ===== CONQUISTAS: id, ícone, nome, descrição, [condição automática] ===== */
+<<novaConquista "primeiro"   "💶" "Primeiro salário"      "Distribuíste o teu primeiro salário.">>
+<<novaConquista "regra"      "⚖️" "Orçamento equilibrado" "Poupaste 20% ou mais num mês.">>
+<<novaConquista "seq3"       "🔥" "Três meses seguidos"   "3 meses seguidos a cumprir a meta de poupança." "$sequencia gte 3">>
+<<novaConquista "almofada"   "🛟" "Almofada"              "O fundo de emergência cobre 1 mês de despesas." "$mesesFundo gte 1">>
+<<novaConquista "fundo3"     "🏰" "Fundo consolidado"     "O fundo cobre 3 meses de despesas." "$mesesFundo gte 3">>
+<<novaConquista "decisao"    "🧭" "Decisão informada"     "Numa queda, decidiste de acordo com o teu fundo e os teus compromissos.">>
+<<novaConquista "cetico"     "🧐" "Cético"                "Disseste não à “dica” do Rui.">>
+<<novaConquista "resistente" "🛑" "Resistente à tentação" "Recusaste uma compra por impulso.">>
+<<novaConquista "aforrador"  "🏦" "Aforrador"             "Deste uma casa à poupança mensal.">>
+<<novaConquista "excedente"  "🎁" "Excedente com tarefa"  "Deste uma tarefa ao subsídio.">>
+<<novaConquista "mestreEtf"  "📗" "Mestre dos ETF"        "75% ou mais no quiz de ETF.">>
+<<novaConquista "mestrePpr"  "📘" "Mestre do PPR"         "75% ou mais no quiz de PPR.">>
+<<novaConquista "desafio"    "🏆" "Desafio cumprido"      "Chegaste aos 3 meses de fundo depois de aceitar o desafio.">>
+<<novaConquista "equilibrio" "😊" "Equilíbrio"            "6 meses seguidos a poupar com bem-estar acima de 50." "$sequencia gte 6 and $bemEstar gte 50">>
+<<novaConquista "ano"        "🗓️" "Primeiro ano"          "Fechaste os 12 meses do primeiro ano." "$anosCompletos gte 1">>
+<<novaConquista "nivel3"     "⭐" "Nível 3"               "Chegaste ao nível 3." "$nivel gte 3">>
+<<novaConquista "estratega"  "🎓" "Investidor Estratega"  "Fundo de 3 meses, investimentos e nenhuma dívida." "$mesesFundo gte 3 and $investido gt 0 and $divida eq 0 and $anosCompletos gte 1">>
+
+/* ===== GABARITO DOS QUIZZES: respostas certas e explicação de cada pergunta ===== */
+<<set setup.gabarito to {
+  etf: { titulo: "Quiz de ETF", badge: "mestreEtf",
+        certas: ["b", "b", "b", "c"],
+        explica: [
+          "Um ETF de índice global é um fundo cotado em bolsa que replica um índice com centenas de empresas de vários países. Não tem capital garantido.",
+          "Enquanto não vendes, tens as mesmas unidades; só o preço mudou. A perda só fica real se venderes em baixa.",
+          "Com o preço 18% mais baixo, 100 € compram 1 ÷ 0,82 ≈ 1,22 vezes mais unidades. É a lógica do investimento periódico.",
+          "Quedas de 15 a 20% acontecem várias vezes numa década. Com 5 anos ou mais há tempo para recuperar."
+        ] },
+  ppr: { titulo: "Quiz do PPR", badge: "mestrePpr",
+        certas: ["a", "b", "a", "b"],
+        explica: [
+          "PPR significa Plano Poupança Reforma.",
+          "A dedução é 20% do valor aplicado: 1000 × 0,20 = 200 €. Abaixo dos 35 anos o limite é 400 €.",
+          "Só contam as entregas feitas até 31 de dezembro; o benefício chega no reembolso do IRS do ano seguinte.",
+          "Fora das condições previstas na lei (reforma, desemprego de longa duração, doença grave…), resgatar obriga a devolver a dedução, agravada em 10% por cada ano."
+        ] }
+}>>
+
+/* Idioma dos botões e títulos da interface: "pt" ou "en" */
+<<set setup.idioma to "pt">>
+
+
+:: StoryCaption [sistema] {"position": "175,1000", "size": "100,100"}
+/* ===== BARRA LATERAL =====
+   <<mostrar "variável" "rótulo" "unidade" [máximo para barra] ["inverso"]>> */
+<<cartaoNivel>>
+<<saude>>
+<<mostrar "mes"       "📅 Mês" "" 12>>
+<<mostrar "ano"       "🗓️ Ano">>
+<<mostrar "sequencia" "🔥 Sequência" " meses">>
+<<mostrar "escudos"   "🛡️ Escudos">>
+<h3 class="panel-title">Este mês</h3>
+<<mostrar "esteMes.taxa"     "🐷 Poupança" "%" $metaPoupanca>>
+<<mostrar "orcamentoDesejos" "🎉 Desejos por gastar" " €">>
+<<mostrar "bemEstar"         "😊 Bem-estar" "" 100>>
+<h3 class="panel-title">Património</h3>
+<<mostrar "patrimonio" "💶 Património" " €">>
+<<mostrar "mesesFundo" "🛟 Fundo" " meses" $metaFundo>>
+<<mostrar "investido"  "📈 Investido" " €">>
+<<mostrar "liquidez"   "💳 Conta à ordem" " €">>
+<<mostrar "prestacoesMes" "💳 Prestações/mês" " €" 0 "inverso">>
+<<mostrar "divida"     "🧾 Em dívida" " €" 0 "inverso">>
+<<painelConquistas>>
+<<recomecar>>
+
+
+/* ============================ CICLO DO MÊS ============================ */
+
+
+:: Início [ciclo] {"position": "50,475", "size": "100,100"}
+<h1>💰 SmartCoin</h1>
+Tens 23 anos, terminaste o curso e acabaste de assinar o primeiro contrato de trabalho no Porto. No fim do mês cai na tua conta um salário que é só teu (vais indicar quanto no questionário). Com ele chegam decisões que ninguém te ensinou a tomar.
+
+Cada euro tem quatro destinos possíveis, e todos competem entre si: ''consumir agora'', ''proteger'' (fundo de emergência), ''fazer crescer'' (ETF e PPR) ou ''apostar'' (cripto). Vais ouvir três vozes:
+<<fala "tiago">>“Só se vive uma vez.” A vida social também importa.<</fala>>
+<<fala "rui">>“Entra já!” Ganhos rápidos… e perdas que não mostra.<</fala>>
+<<fala "smarty">>“Paga-te a ti primeiro.” Explico, mas nunca decido por ti.<</fala>>
+Cada mês segue o mesmo ciclo: recebes o salário, distribuis, vês o resultado, enfrentas o dilema do mês e fechas com o balanço mensal. Ao fim de 12 meses há um balanço anual.
+
+<div class="form"><label>Como te chamas? <<textbox "$nome" "">></label></div>
+[[Responder ao questionário de perfil->Questionário]]
+
+
+:: Questionário [ciclo] {"position": "50,300", "size": "100,100"}
+/* Perfil de investidor. Feito no início e repetido no início de cada novo ano. */
+<<if $ano gt 1>>
+<h2>🔄 Ano $ano: o teu perfil mudou?</h2>
+Passou um ano. Tinhas o perfil ''<<print nomePerfil($perfil)>>''. Responde outra vez: a experiência do último ano pode ter mudado a forma como lidas com o risco.
+<<else>>
+<h2>🧭 Questionário de perfil</h2>
+Três perguntas para definir o teu perfil de investidor. Não há respostas certas.
+<</if>>
+<<set _salB to $salarioBase>>
+<div class="form"><label>💶 O teu salário líquido mensal habitual (€) <<numberbox "_salB" _salB>></label></div>
+<div class="form perguntas">
+<p>''1. Se o teu investimento caísse 20% num mês, o que farias?''</p>
+<label><<radiobutton "_q1" 0>> Vendia tudo para não perder mais</label>
+<label><<radiobutton "_q1" 1 checked>> Esperava que recuperasse</label>
+<label><<radiobutton "_q1" 2>> Aproveitava para investir mais</label>
+<p>''2. Daqui a quanto tempo vais precisar deste dinheiro?''</p>
+<label><<radiobutton "_q2" 0>> Nos próximos 2 anos</label>
+<label><<radiobutton "_q2" 1 checked>> Daqui a uns 5 anos</label>
+<label><<radiobutton "_q2" 2>> Só daqui a 10 anos ou mais</label>
+<p>''3. Qual destas frases te descreve melhor?''</p>
+<label><<radiobutton "_q3" 0>> Prefiro ganhar pouco, mas com certeza</label>
+<label><<radiobutton "_q3" 1 checked>> Quero equilíbrio entre risco e retorno</label>
+<label><<radiobutton "_q3" 2>> Aceito perdas pela hipótese de ganhar muito</label>
+<p>''4. O que te faz voltar a uma app?''</p>
+<label><<radiobutton "_mot" "achiever">> Bater recordes, subir de nível e ver o património crescer</label>
+<label><<radiobutton "_mot" "philanthropist" checked>> Sentir segurança, perceber o que faço e ajudar quem me é próximo</label>
+</div>
+[[Guardar as respostas->Perfil][$perfilAnterior to $perfil; $perfil to perfilDe(_q1, _q2, _q3); $motivacao to _mot; $salarioBase to salarioValido(_salB); $salario to $salarioBase]]
+
+
+:: Perfil [ciclo] {"position": "250,300", "size": "100,100"}
+<<set $historicoPerfil.push({ ano: $ano, perfil: $perfil })>>
+<<if $nome eq "">><<set $nome to "Jogador">><</if>>
+<h2>🧭 O teu perfil: <<print nomePerfil($perfil)>></h2>
+<<if $ano gt 1 and $perfil neq $perfilAnterior>>
+<<fala "smarty">>Mudaste de ''<<print nomePerfil($perfilAnterior)>>'' para ''<<print nomePerfil($perfil)>>''. A partir de agora, o que investires é dividido assim: <<print textoAlocacao($perfil)>>. O que já tens investido fica onde está.<</fala>>
+<<elseif $ano gt 1>>
+<<fala "smarty">>O teu perfil manteve-se ''<<print nomePerfil($perfil)>>''. Mantemos a mesma divisão: <<print textoAlocacao($perfil)>>.<</fala>>
+<<else>>
+<<fala "smarty">>Olá, $nome! Quando investires, a parte que não for para o fundo de emergência é dividida pelo teu perfil: <<print textoAlocacao($perfil)>>. Podes refazer o questionário no início de cada ano.<</fala>>
+<</if>>
+💶 Salário habitual: ''<<print eur($salarioBase)>>''. Vai aparecer por omissão em cada mês; se num mês receberes outro valor, podes alterá-lo.
+<<if not $desbloqueado.etf or not $desbloqueado.ppr>>🔒 Para já só o fundo de emergência está disponível. O ETF e o PPR desbloqueiam com um quiz (75%) quando o fundo cobrir 1 mês de despesas.<</if>>
+<<if $motivacao eq "achiever">>Vais ver pontos, níveis e conquistas a cada mês. 🏆<<else>>Vais ter explicações para cada escolha e um balanço claro no fim de cada mês. 🛟<</if>>
+
+[[Receber o salário->Novo mês]]
+
+
+:: Novo mês [ciclo] {"position": "250,475", "size": "100,100"}
+/* Início de cada mês: o utilizador indica o vencimento e as despesas fixas deste mês
+   (propostos: os valores do mês anterior). As prestações do mês são descontadas ao
+   salário quando clica em "Receber o salário" (função iniciarMes). */
+<<set _sal to $salarioBase, _fix to $despesasFixas, _prest to prestacoesDoMes(), _fixar to false>>
+<h1>📅 <<print nomeDoMes()>> · ano $ano</h1>
+<<if $mes eq 1 and $ano gt 1 and $metasRevistas lt $ano>>
+<<set $metasRevistas to $ano>>
+<<set _b to $balancos[$balancos.length - 1]>>
+<div class="caixa">''Ponto de partida: o balanço do ano <<print _b.ano>>.'' Começas com <<print eur(_b.patrimonio)>> de património, <<print num1(_b.fundo)>> meses de fundo<<if _b.divida gt 0>> e <<print eur(_b.divida)>> em prestações por pagar<</if>>. No ano passado poupaste em média <<print _b.taxaMedia>>% do salário.
+<<if _b.taxaMedia gte $metaPoupanca and $metaPoupanca lt 30>><<set $metaPoupanca += 5>>Cumpriste a meta: este ano a meta de poupança sobe para ''$metaPoupanca%''.<<elseif _b.taxaMedia lt $metaPoupanca>>A meta de poupança mantém-se em ''$metaPoupanca%'': o objetivo é chegar lá.<</if>>
+<<if _b.fundo gte $metaFundo and $metaFundo lt 6>><<set $metaFundo to 6>> O fundo já cobre 3 meses: a nova meta é ''6 meses''.<</if>></div>
+<</if>>
+<<fala "smarty">>Dia de pagamento! Aparece o teu salário habitual (<<print eur($salarioBase)>>). Se este mês recebeste outro valor (prémio, horas extra, subsídio), altera-o: só conta para este mês. Confirma também as despesas fixas. Antes de tudo o resto… quanto vais pagar a ti próprio?<</fala>>
+<div class="form">
+<label>💶 Vencimento líquido deste mês (€) <<numberbox "_sal" _sal>></label>
+<label>🏠 Despesas fixas deste mês (€) <<numberbox "_fix" _fix>></label>
+<label>📌 O vencimento deste mês passa a ser o meu salário habitual <<checkbox "_fixar" false true>></label>
+</div>
+<<if _prest gt 0>><div class="caixa aviso">💳 Este mês são descontados ''<<print eurC(_prest)>>'' de prestações ao teu salário.
+<<tabelaPrestacoes>></div><</if>>
+<<if $sequencia gt 0>>Estás com uma sequência de ''$sequencia meses'' a cumprir a meta 🔥. Não a deixes cair!<<else>>Um novo mês, uma nova oportunidade.<</if>>
+
+Metas: 🐷 poupar pelo menos $metaPoupanca% · 🛟 fundo de emergência de $metaFundo meses de despesas fixas
+
+[[Receber o salário e distribuir->Registar][iniciarMes(_sal, _fix, _fixar)]]
+
+
+:: Registar [ciclo] {"position": "450,300", "size": "100,100"}
+/* A "interface" de registo: a distribuição do salário em %.
+   Os valores ficam em variáveis temporárias (_nec...) até clicares em Guardar.
+   As regras rápidas só mudam os valores propostos. */
+<h2>💶 Distribuir o salário: <<print eur($esteMes.salario)>></h2>
+<<if $esteMes.prestacoes gt 0>><p>Vencimento <<print eur($salario)>> − prestações <<print eurC($esteMes.prestacoes)>> = <<print eurC($esteMes.salario)>> disponíveis.</p><</if>>
+<<if $salario gt $salarioBase>><<fala "smarty">>Este mês recebes mais <<print eur($salario - $salarioBase)>> do que o habitual. Um extra é a melhor altura para reforçar o fundo ou investir antes de aumentar os gastos.<</fala>><<elseif $salario lt $salarioBase>><<fala "smarty">>Este mês recebes menos <<print eur($salarioBase - $salario)>> do que o habitual. As despesas fixas mantêm-se, por isso desejos e poupança encolhem.<</fala>><</if>>
+<<if $esteMes.faltaPrestacoes>><div class="feedback mau">⚠️ O salário não chegou para as prestações. O que faltou saiu de: <<print $esteMes.faltaPrestacoes>>.</div><</if>>
+Escolhe uma regra ou escreve a tua. As necessidades nunca ficam abaixo de <<print eur($despesasFixas)>> (quarto, comida, transportes).
+<div class="regras">
+[[Regra 50/30/20 (recomendada)->Registar][$plano to { nec: 50, des: 30, pou: 20, fe: $plano.fe }]]
+[[Regra 50/20/30 (poupar mais)->Registar][$plano to { nec: 50, des: 20, pou: 30, fe: $plano.fe }]]
+[[Regra 60/30/10->Registar][$plano to { nec: 60, des: 30, pou: 10, fe: $plano.fe }]]
+[[Regra 55/40/5 (viver o mês)->Registar][$plano to { nec: 55, des: 40, pou: 5, fe: $plano.fe }]]
+</div>
+<<set _nec to $plano.nec, _des to $plano.des, _pou to $plano.pou, _fe to $plano.fe>>
+<div class="form">
+<label>🏠 Necessidades (%) <<numberbox "_nec" _nec>></label>
+<label>🎉 Desejos (%) <<numberbox "_des" _des>></label>
+<label>🐷 Poupança (%) <<numberbox "_pou" _pou>></label>
+<label>🛟 Da poupança, quanto vai para o fundo de emergência (%) <<numberbox "_fe" _fe>></label>
+</div>
+<<if not $desbloqueado.etf and not $desbloqueado.ppr>>🔒 O ETF e o PPR ainda estão bloqueados: por agora, toda a poupança vai para o fundo de emergência.
+<</if>>O resto da poupança é investido pelo teu perfil ''<<print nomePerfil($perfil)>>'' (<<print textoAlocacao($perfil)>>; só nos produtos desbloqueados)<<if $destinoPoupanca neq "fundo">>; com o fundo completo, a parte do fundo vai para <<if $destinoPoupanca eq "certificados">>Certificados de Aforro<<else>>um depósito a prazo<</if>><</if>>.
+<<if $destinoExcesso>><p class="nota">♻️ Se as necessidades derem mais do que as despesas fixas, o excedente vai para <<if $destinoExcesso eq "fundo">>o fundo de emergência<<elseif $destinoExcesso eq "poupanca">>a poupança na conta<<else>>investimento pelo perfil<</if>>. <<link "Mudar este destino" "Registar">><<set $destinoExcesso to "">><</link>></p><</if>>
+[[Guardar a distribuição->Resultados][$plano to { nec: _nec, des: _des, pou: _pou, fe: Math.clamp(_fe, 0, 100) }]]
+
+
+:: Resultados [ciclo] {"position": "700,300", "size": "100,100"}
+/* REGRAS DO JOGO: o que acontece ao salário depois de distribuído.
+   É aqui que se decide XP, metas, sequência, bem-estar e nível. */
+<<set _total to $plano.nec + $plano.des + $plano.pou>>
+<<if _total neq 100>>
+<h2>⚠️ A distribuição soma <<print _total>>%</h2>
+Cada euro precisa de uma tarefa: necessidades, desejos e poupança têm de somar 100%.
+
+[[Corrigir a distribuição->Registar]]
+<<else>>
+<<set _s to $esteMes.salario, _d to Math.max(1, $esteMes.salario)>>
+/* 0. Excedente das necessidades: se a % das necessidades dá mais do que as despesas fixas,
+      as despesas fixas ficam garantidas e o utilizador escolhe o destino do que sobra */
+<<set _necPct to Math.round(_s * $plano.nec / 100)>>
+<<set _excesso to Math.max(0, _necPct - $despesasFixas)>>
+<<if _excesso gt 0 and not $destinoExcesso>>
+/* Pergunta só na primeira vez; a escolha fica guardada para os meses seguintes */
+<h2>🏠 As necessidades têm dinheiro a mais</h2>
+Reservaste ''<<print $plano.nec>>%'' do salário para necessidades (<<print eur(_necPct)>>), mas as despesas fixas deste mês são <<print eur($despesasFixas)>>. As despesas fixas ficam garantidas e sobram ''<<print eur(_excesso)>>''. Para onde vai este excedente?
+<<fala "smarty">>Dinheiro sem tarefa acaba gasto sem dares por isso. Dá-lhe um destino: conta como poupança deste mês. A escolha fica guardada para os próximos meses; podes mudá-la no ecrã de distribuição.<</fala>>
+[[🛟 Para o fundo de emergência->Resultados][$destinoExcesso to "fundo"]]
+[[🐷 Para a poupança na conta (disponível, sem juros)->Resultados][$destinoExcesso to "poupanca"]]
+[[📈 Investir pelo meu perfil->Resultados][$destinoExcesso to "investir"]]
+[[Mudar a distribuição->Registar]]
+<<else>>
+<<set _antesFundo to mesesFundo()>>
+/* 1. Distribuição em euros. As necessidades nunca ficam abaixo das despesas fixas;
+      se a % der mais do que as despesas fixas, o excedente vai para o destino escolhido */
+<<set $esteMes.nec to (_excesso gt 0 ? $despesasFixas : Math.max($despesasFixas, _necPct))>>
+<<set _pou to Math.round(_s * $plano.pou / 100)>>
+<<set _des to _s - $esteMes.nec - _excesso - _pou>>
+<<set _ajuste to false>>
+<<if _des lt 0>><<set _pou to Math.max(0, _pou + _des), _des to 0, _ajuste to true>><</if>>
+<<set _faltaFixas to "">>
+<<if $esteMes.nec gt _s>><<set _faltaFixas to cobrirFalta($esteMes.nec - _s, "Despesas fixas que o salário não cobriu"), _faltaValor to $esteMes.nec - _s>><</if>>
+<<set $esteMes.des to _des, $esteMes.pou to _pou + _excesso, $esteMes.taxa to Math.round((_pou + _excesso) / _d * 100)>>
+<<set $orcamentoDesejos to _des>>
+/* 2. Poupança: primeiro o fundo; com o fundo completo, para o destino escolhido; o resto é investido */
+<<set _paraFundo to Math.round(_pou * $plano.fe / 100)>>
+<<set _paraOutro to 0>>
+<<if mesesFundo() gte $metaFundo and $destinoPoupanca neq "fundo">><<set _paraOutro to _paraFundo, _paraFundo to 0>><<run depositar($destinoPoupanca, _paraOutro)>><</if>>
+<<set $fundo += _paraFundo, $esteMes.fe to _paraFundo + _paraOutro>>
+<<set _inv to _pou - _paraFundo - _paraOutro>>
+<<set _a to alocar(_inv)>>
+<<set $etf += _a.etf, $ppr += _a.ppr, $cripto += _a.cripto, $fundo += _a.fundo, $esteMes.fe += _a.fundo>>
+<<set $esteMes.crescer to _a.etf + _a.ppr, $esteMes.apostar to _a.cripto>>
+<<set _excDest to "">>
+<<if _excesso gt 0>>
+<<if $destinoExcesso eq "fundo">><<set $fundo += _excesso, $esteMes.fe += _excesso, _excDest to "🛟 fundo de emergência">>
+<<elseif $destinoExcesso eq "poupanca">><<set $liquidez += _excesso, $esteMes.fe += _excesso, _excDest to "🐷 poupança na conta">>
+<<else>><<set _ae to alocar(_excesso)>><<set $etf += _ae.etf, $ppr += _ae.ppr, $cripto += _ae.cripto, $fundo += _ae.fundo, $esteMes.fe += _ae.fundo, $esteMes.crescer += _ae.etf + _ae.ppr, $esteMes.apostar += _ae.cripto, $totalInvestido += _excesso - _ae.fundo, _excDest to (_ae.fundo gt 0 ? "🛟 fundo (ETF e PPR ainda bloqueados)" : "📈 investimento pelo perfil")>><</if>>
+<</if>>
+<<set $mesesRegistados += 1, $totalPoupado += _pou + _excesso, $totalInvestido += _inv - _a.fundo>>
+/* 3. XP, meta, sequência e bem-estar */
+<<set $xp += 10 + $esteMes.taxa>>
+<<set _metaOk to $esteMes.taxa gte $metaPoupanca>>
+<<if $esteMes.taxa gte 20>><<ganhar "regra">><</if>>
+<<if $mesesRegistados eq 1>><<ganhar "primeiro">><</if>>
+<<set _pctDes to _des / _d * 100>>
+<<if _pctDes gte 25>><<run bemEstar(8)>><<elseif _pctDes gte 15>><<run bemEstar(4)>><<elseif _pctDes gte 8>><<run bemEstar(-3)>><<else>><<run bemEstar(-10)>><</if>>
+<h2>📋 Resultado da distribuição · <<print nomeDoMes()>></h2>
+<table class="tabela">
+<tr><th>Destino</th><th class="n">%</th><th class="n">Valor</th></tr>
+<tr><td>🏠 Necessidades<<if _excesso gt 0>> (despesas fixas garantidas)<</if>></td><td class="n"><<print pct($esteMes.nec / _d * 100)>></td><td class="n"><<print eur($esteMes.nec)>></td></tr>
+<<if _excesso gt 0>><tr><td>♻️ Excedente das necessidades → <<print _excDest>></td><td class="n"><<print pct(_excesso / _d * 100)>></td><td class="n"><<print eur(_excesso)>></td></tr><</if>>
+<tr><td>🎉 Desejos (orçamento do mês)</td><td class="n"><<print pct(_des / _d * 100)>></td><td class="n"><<print eur(_des)>></td></tr>
+<tr><td>🐷 Poupança</td><td class="n"><<print pct(_pou / _d * 100)>></td><td class="n"><<print eur(_pou)>></td></tr>
+<tr><td>&nbsp;&nbsp;↳ 🛟 Fundo de emergência</td><td></td><td class="n"><<print eur(_paraFundo)>></td></tr>
+<<if _paraOutro gt 0>><tr><td>&nbsp;&nbsp;↳ 🏦 <<if $destinoPoupanca eq "certificados">>Certificados de Aforro<<else>>Depósito a prazo<</if>></td><td></td><td class="n"><<print eur(_paraOutro)>></td></tr><</if>>
+<<if _a.fundo gt 0>><tr><td>&nbsp;&nbsp;↳ 🛟 Fundo (ETF e PPR ainda bloqueados)</td><td></td><td class="n"><<print eur(_a.fundo)>></td></tr><</if>>
+<tr><td>&nbsp;&nbsp;↳ 📈 ETF + PPR</td><td></td><td class="n"><<print eur(_a.etf + _a.ppr)>></td></tr>
+<<if _a.cripto gt 0>><tr><td>&nbsp;&nbsp;↳ 🎲 Cripto</td><td></td><td class="n"><<print eur(_a.cripto)>></td></tr><</if>>
+</table>
+<<if _excesso gt 0>>Com o excedente, a tua taxa de poupança este mês é de ''<<print $esteMes.taxa>>%''.<</if>>
+<<if _ajuste>>⚠️ As necessidades custam pelo menos <<print eur($despesasFixas)>>, por isso a poupança foi ajustada.<</if>>
+<<if _faltaFixas neq "">><div class="feedback mau">🛑 As despesas fixas (<<print eur($despesasFixas)>>) são maiores do que o salário disponível (<<print eurC(_s)>>). Faltaram <<print eurC(_faltaValor)>>, que saíram de: <<print _faltaFixas>>.</div><</if>>
+<<if _metaOk>>
+<<set $sequencia += 1, $xp += 20>>
+🎯 Poupaste ''<<print $esteMes.taxa>>%'' e cumpriste a meta de $metaPoupanca%. A tua sequência sobe para $sequencia 🔥.
+<<elseif $escudos gt 0>>
+<<set $escudos -= 1>>
+🛡️ Não cumpriste a meta de poupança, mas um ''escudo'' protegeu a tua sequência.
+<<else>>
+<<if $sequencia gt 0>>💔 Poupaste <<print $esteMes.taxa>>%, abaixo da meta: a sequência de $sequencia meses voltou a 0.<<else>>Este mês ficaste abaixo da meta de $metaPoupanca%. No próximo há mais!<</if>>
+<<set $sequencia to 0>>
+<</if>>
+<<set $melhorSequencia to Math.max($melhorSequencia, $sequencia)>>
+<<set $nivel to nivelDe($xp)>>
+<<if _antesFundo lt 1 and mesesFundo() gte 1>>🛟 O fundo de emergência já cobre ''1 mês'' de despesas!<</if>>
+<<if _antesFundo lt 3 and mesesFundo() gte 3>>🏰 O fundo de emergência chegou aos ''3 meses''!<</if>>
+<<if _inv - _a.fundo gt 0 and mesesFundo() lt 1>><<fala "smarty">>Estás a investir com menos de 1 mês de fundo. Se surgir um imprevisto, podes ter de vender na pior altura.<</fala>><</if>>
+<<if _pctDes lt 8>><<fala "smarty">>Poupar muito é bom, mas um mês sem nada para ti também tem custos. O equilíbrio dura mais do que a privação.<</fala>><</if>>
+
+[[Ver o dilema do mês->Dilema do mês]]
+<</if>>
+<</if>>
+
+
+:: Dilema do mês [ciclo] {"position": "900,475", "size": "100,100"}
+/* ======================================================================
+   O "CENTRO" DOS DILEMAS: uma linha por dilema, POR ORDEM DE PRIORIDADE.
+   Aparece só o PRIMEIRO dilema cuja condição é verdadeira (_ok).
+   As condições usam as decisões anteriores: o que tens investido, o
+   fundo, a aposta do Rui, o mês do ano...
+   novo("X")      → aparece só uma vez
+   naoEsteAno("X")→ pode aparecer uma vez por ano
+   naoEsteMes("X")→ pode aparecer em vários meses
+   ====================================================================== */
+<h2>🤔 Dilema do mês · <<print nomeDoMes()>></h2>
+<<if dilemaResolvido()>>
+<div @class="'feedback' + ($feedbackBom ? '' : ' mau')">$feedback</div>
+<<if $avisoCredito neq "">><div class="feedback mau">$avisoCredito</div><</if>>
+<<else>>
+<div class="dilema">
+<<set _ok to false>>
+<<if not _ok and $mesTotal eq 1>><<set _ok to true>>[[🎉 O Tiago quer celebrar o teu primeiro salário->D01 Celebrar o salário]]<</if>>
+<<if not _ok and $mes eq 12>><<set _ok to true>>[[🎁 Subsídio de Natal: o que fazes ao excedente?->D04 Subsídio de Natal]]<</if>>
+<<if not _ok and $queda and $queda.mult and not $queda.seguido>><<set _ok to true>>[[🔁 Um mês depois da queda->D18 Um mês depois da queda]]<</if>>
+<<if not _ok and naoEsteAno("D02 Queda nos mercados") and investido() gte 300 and $mes gte ($ano % 2 eq 1 ? 7 : 3)>><<set _ok to true>>[[📉 Mercados em Direto: as bolsas estão a cair->D02 Queda nos mercados]]<</if>>
+<<if not _ok and novo("D03 A moeda do Rui caiu") and $aposta.valor gt 0 and $aposta.meses gte 4>><<set _ok to true>>[[😬 A moeda do Rui caiu->D03 A moeda do Rui caiu]]<</if>>
+<<if not _ok and $mes eq 6>><<set _ok to true>>[[🏖️ Subsídio de férias e um convite para Barcelona->D05 Subsídio de férias]]<</if>>
+<<if not _ok and $mes eq 11>><<set _ok to true>>[[📱 Black Friday: telemóvel a prestações->D06 Black Friday]]<</if>>
+<<if not _ok and $mes eq 5 and $irsReceber gt 0>><<set _ok to true>>[[🧾 Chegou o reembolso do IRS->D07 Reembolso do IRS]]<</if>>
+<<if not _ok and naoEsteMes("D08 Imprevisto") and [2, 4, 8].includes($mes)>><<set _ok to true>>[[⚠️ Uma despesa inesperada->D08 Imprevisto]]<</if>>
+<<if not _ok and novo("D09 A moeda do Rui") and $mes gte 3>><<set _ok to true>>[[🚀 O Rui tem uma “dica”->D09 A moeda do Rui]]<</if>>
+<<if not _ok and novo("D10 Curso de trading") and not novo("D09 A moeda do Rui") and $mes gte 7>><<set _ok to true>>[[🎓 Um curso com “lucros garantidos”->D10 Curso de trading]]<</if>>
+<<if not _ok and novo("D14 A renda sobe") and $mes eq 9>><<set _ok to true>>[[🏠 O senhorio vai subir a renda->D14 A renda sobe]]<</if>>
+<<if not _ok and novo("D16 Empréstimo ao Tiago") and $mes eq 10>><<set _ok to true>>[[🤝 O Tiago pede-te dinheiro emprestado->D16 Empréstimo ao Tiago]]<</if>>
+<<if not _ok and novo("D15 Aumento de salário") and $ano gte 2 and $mes gte 3>><<set _ok to true>>[[💼 Recebeste um aumento->D15 Aumento de salário]]<</if>>
+<<if not _ok and novo("D12 Onde vive a poupança") and mesesFundo() gte 2>><<set _ok to true>>[[🏦 Onde vive a tua poupança?->D12 Onde vive a poupança]]<</if>>
+<<if not _ok and novo("D11 Dinheiro parado") and excedenteParado() gte 1000>><<set _ok to true>>[[💤 Tens dinheiro parado->D11 Dinheiro parado]]<</if>>
+<<if not _ok and naoEsteAno("D13 Festival de verão") and $mes eq 7>><<set _ok to true>>[[🎶 Festival de verão com o grupo->D13 Festival de verão]]<</if>>
+<<if not _ok>><<set _ok to true>>[[💬 Um convite para este mês->D17 Convite do mês]]<</if>>
+</div>
+<</if>>
+<h3 class="panel-title">📬 Novidades</h3>
+<div class="novidades">
+<<if naoEsteMes("Q01 Quiz ETF") and mesesFundo() gte 1 and not $desbloqueado.etf>>[[🔒 Desbloquear o ETF: faz o quiz->Q01 Quiz ETF]]<</if>>
+<<if naoEsteMes("Q02 Quiz PPR") and mesesFundo() gte 1 and not $desbloqueado.ppr>>[[🔒 Desbloquear o PPR: faz o quiz->Q02 Quiz PPR]]<</if>>
+<<if novo("S01 Boas-vindas")>>[[👋 Bem-vindo/a! Escolhe o teu foco->S01 Boas-vindas]]<</if>>
+<<if novo("S02 Primeiro salário") and $mesesRegistados gte 1 and dilemaResolvido()>>[[🌟 O teu primeiro salário distribuído->S02 Primeiro salário]]<</if>>
+<<if novo("S03 Desafio") and $mesTotal gte 2>>[[🎯 Um desafio para ti->S03 Desafio]]<</if>>
+<<if naoEsteMes("S04 Mês difícil") and dificuldadePoupanca()>>[[🌧️ Mês difícil?->S04 Mês difícil]]<</if>>
+<<if novo("S05 Três seguidos") and $sequencia gte 3>>[[🔥 3 meses seguidos!->S05 Três seguidos]]<</if>>
+<<if novo("S06 Dica do foco") and $foco neq "" and $mesTotal gte 3>>[[💡 Uma dica para o teu foco->S06 Dica do foco]]<</if>>
+<<if novo("S07 Desafio cumprido") and $desafio and mesesFundo() gte 3>>[[🏆 Desafio cumprido!->S07 Desafio cumprido]]<</if>>
+<<if naoEsteMes("S08 Subiste de nível") and $nivel gt $nivelVisto>>[[⭐ Subiste de nível!->S08 Subiste de nível]]<</if>>
+<<if novo("S09 Escudo") and $sequencia gte 5>>[[🛡️ Uma recompensa pela tua constância->S09 Escudo]]<</if>>
+<<if novo("S10 O Tiago devolveu") and $emprestimo.valor gt 0 and $mesTotal gte $emprestimo.mes + 3>>[[💸 O Tiago devolveu o empréstimo->S10 O Tiago devolveu]]<</if>>
+<<if novo("S11 Inflação") and $perdaInflacao gte 10>>[[📉 O dinheiro parado está a encolher->S11 Inflação]]<</if>>
+<<if naoEsteMes("S12 Saudades") and $bemEstar lt 35 and $mesTotal gt $saidaTiago + 1>>[[😕 O Tiago tem saudades tuas->S12 Saudades]]<</if>>
+</div>
+
+<<if dilemaResolvido()>>[[Terminar o mês->Fim do mês]]<<else>><p class="vazio">Resolve o dilema do mês antes de o fechar.</p><</if>>
+
+
+:: Pagamento a crédito [ciclo] {"position": "50,1200", "size": "100,100"}
+/* Sempre que o utilizador escolhe pagar com cartão de crédito ou a prestações, vem aqui:
+   vê o custo real (prestação, total e juros) para 3 a 12 prestações e o peso que os
+   encargos mensais passam a ter no salário. Escolhe o número de prestações e confirma.
+   O pagamento pendente está em $credito (criado por pedirCredito() no dilema). */
+<<if $credito>>
+<h2><<if $credito.tipo eq "cartao">>💳 Pagar com cartão de crédito<<else>>🛍️ Pagar a prestações “sem juros”<</if>>: <<print eurC($credito.valor)>></h2>
+''<<print $credito.nome>>''
+<<if $credito.tipo eq "cartao">>
+<<fala "smarty">>O cartão cobra uma TAEG de 15,9%. Quanto mais prestações, menor é cada uma, mas mais pagas no total. Vê o custo real antes de decidir.<</fala>>
+<<else>>
+<<fala "smarty">>Aqui não há juros (TAEG 0%): pagas o mesmo preço. O custo está noutro lado: durante esses meses, parte de cada salário já tem destino antes de chegar.<</fala>>
+<</if>>
+<<simulacaoCredito>>
+<p class="nota">“Encargos/salário” = despesas fixas (<<print eur($despesasFixas)>>) + prestações já em curso (<<print eurC(prestacoesDoMes())>>) + esta prestação, a dividir pelo salário habitual (<<print eur($salarioBase)>>). Acima de 100%, ficas na situação de ''falido''.</p>
+<<set _n to 12>>
+<div class="form"><label>Número de prestações (3 a 12)
+<<listbox "_n" autoselect>><<option "3 prestações" 3>><<option "4 prestações" 4>><<option "5 prestações" 5>><<option "6 prestações" 6>><<option "7 prestações" 7>><<option "8 prestações" 8>><<option "9 prestações" 9>><<option "10 prestações" 10>><<option "11 prestações" 11>><<option "12 prestações" 12>><</listbox>></label></div>
+[[Confirmar o pagamento->Dilema do mês][confirmarCredito(_n)]]
+<<link "Voltar e escolher outra opção" `$credito.voltar`>><<set $credito to null>><</link>>
+<<else>>
+Não há nenhum pagamento a crédito pendente.
+[[Voltar ao dilema do mês->Dilema do mês]]
+<</if>>
+
+
+:: Fim do mês [ciclo] {"position": "700,650", "size": "100,100"}
+/* FIM DO MÊS = BALANÇO MENSAL. Regras: mercado, juros, inflação, aposta e bem-estar. */
+<<set _m to mercadoDoMes()>>
+<<if $queda and $queda.mes eq $mesTotal and not $queda.mult>><<set $queda.mult to { etf: _m.etf, ppr: _m.ppr, cripto: _m.cripto }>><</if>>
+<<set _antesInv to investido()>>
+<<set $etf to Math.round($etf * _m.etf), $ppr to Math.round($ppr * _m.ppr), $cripto to Math.round($cripto * _m.cripto)>>
+<<set _varInv to investido() - _antesInv>>
+<<if $aposta.valor gt 0>><<set $aposta.valor to Math.round($aposta.valor * trajetoAposta($aposta.meses)), $aposta.meses += 1>><</if>>
+<<set $fundo to Math.round($fundo * (1 + setup.taxas.fundo / 12))>>
+<<set $depositos to Math.round($depositos * (1 + setup.taxas.depositos / 12))>>
+<<set $certificados to Math.round($certificados * (1 + setup.taxas.certificados / 12))>>
+<<set _inflacao to Math.round($liquidez * setup.taxas.inflacao / 12)>>
+<<set $perdaInflacao += _inflacao>>
+<<run bemEstar(-4)>>
+<<run atualizar()>>
+<<set _anterior to $historico.length ? $historico[$historico.length - 1].patrimonio : 0>>
+<<set $historico.push({ ano: $ano, mes: $mes, rotulo: nomeCurtoMes(), patrimonio: $patrimonio, poupanca: $esteMes.pou, consumo: $esteMes.des + $esteMes.consumo, crescer: $esteMes.crescer, apostar: $esteMes.apostar, bemEstar: $bemEstar, fundo: $mesesFundo, salario: $esteMes.salario, imprevisto: $esteMes.imprevisto, mult: _m.hist })>>
+<h2>🌙 Balanço de <<print nomeDoMes()>> · ano $ano</h2>
+<<saude>>
+''Para onde foi o teu dinheiro este mês''
+<<destinos>>
+<table class="tabela">
+<tr><td>💶 Património</td><td class="n"><<print eur($patrimonio)>></td><td class="n"><<if $patrimonio - _anterior gte 0>><span class="bom">+<<print eur($patrimonio - _anterior)>></span><<else>><span class="mau"><<print eur($patrimonio - _anterior)>></span><</if>></td></tr>
+<tr><td>🛟 Fundo de emergência</td><td class="n"><<print eur($fundo)>></td><td class="n"><<print num1($mesesFundo)>> / $metaFundo meses</td></tr>
+<tr><td>📈 Investimentos</td><td class="n"><<print eur(investido())>></td><td class="n"><<if _varInv gte 0>><span class="bom">mercado +<<print eur(_varInv)>></span><<else>><span class="mau">mercado <<print eur(_varInv)>></span><</if>></td></tr>
+<<if $aposta.valor gt 0>><tr><td>🎲 Aposta do Rui</td><td class="n"><<print eur($aposta.valor)>></td><td class="n">puseste <<print eur($aposta.custo)>></td></tr><</if>>
+<<if $depositos + $certificados gt 0>><tr><td>🏦 Depósitos e Certificados</td><td class="n"><<print eur($depositos + $certificados)>></td><td></td></tr><</if>>
+<<if prestacoesEmFalta() gt 0>><tr><td>🧾 Prestações em dívida</td><td class="n mau"><<print eurC(prestacoesEmFalta())>></td><td class="n"><<print eurC(prestacoesDoMes())>> por mês</td></tr><</if>>
+<tr><td>😊 Bem-estar</td><td class="n"><<print $bemEstar>> / 100</td><td></td></tr>
+<tr><td>⭐ XP</td><td class="n">$xp</td><td class="n">nível $nivel</td></tr>
+</table>
+<<if prestacoesDoMes() gt 0>>
+<h3>💳 Prestações a pagar</h3>
+No início do próximo mês serão retirados ''<<print eurC(prestacoesDoMes())>>'' do teu salário.
+<<tabelaPrestacoes>>
+<</if>>
+<<if $feedback neq "">>''Sobre o dilema do mês:'' $feedback<</if>>
+<<if $avisoCredito neq "">><div class="feedback mau">$avisoCredito</div><</if>>
+<<if _inflacao gt 0>>📉 A inflação levou <<print eur(_inflacao)>> ao dinheiro parado na conta à ordem.<</if>>
+<<if $esteMes.taxa gte $metaPoupanca and $bemEstar gte 50>><<fala "smarty">>Mês equilibrado: pagaste-te a ti primeiro e ainda viveste o mês. É este o hábito.<</fala>>
+<<elseif $esteMes.taxa gte $metaPoupanca>><<fala "smarty">>Cumpriste a meta de poupança, mas o bem-estar está baixo. No próximo mês reserva um pouco mais para ti.<</fala>>
+<<elseif saudeFinanceira().nivel eq "falido">><<fala "smarty">>As despesas fixas e as prestações já são maiores do que o salário. Antes de qualquer outra coisa: não fazer novas compras a crédito e rever as despesas fixas no próximo mês.<</fala>>
+<<elseif $divida gt 0>><<fala "smarty">>Tens <<print eurC($divida)>> em prestações por pagar. Antes de investir, vale a pena não acrescentar mais nenhuma.<</fala>>
+<<else>><<fala "smarty">>Este mês ficaste abaixo da meta. Olha para a tendência, não para um mês isolado.<</fala>><</if>>
+
+<<if $mes eq 12>>
+Terminaste o ano $ano!
+[[Ver o balanço anual->Balanço anual]]
+<<else>>
+[[Começar o mês seguinte->Novo mês][$mes += 1; $mesTotal += 1]]
+<</if>>
+
+
+:: Balanço anual [ciclo] {"position": "450,650", "size": "100,100"}
+/* Ciclo maior: aparece de 12 em 12 meses (ver "Fim do mês") */
+<<set $anosCompletos += 1>>
+<<set _r to resumoAno($ano)>>
+<<set $balancos.push({ ano: $ano, patrimonio: $patrimonio, fundo: $mesesFundo, investido: $investido, divida: prestacoesEmFalta(), juros: $prestacoes.reduce(function (a, p) { return a + (p.juros || 0) * p.meses / (p.n || p.meses); }, 0), bemEstar: $bemEstar, poupado: _r.poupado, consumido: _r.consumido, taxaMedia: _r.taxaMedia, perfil: $perfil, xp: $xp })>>
+<<set _antes to $balancos.length gt 1 ? $balancos[$balancos.length - 2] : null>>
+<h2>📊 Balanço do ano $ano</h2>
+<<saude>>
+<table class="tabela">
+<tr><th>Indicador</th><th class="n">Este ano</th><<if _antes>><th class="n">Ano anterior</th><</if>></tr>
+<tr><td>💶 Património</td><td class="n"><<print eur($patrimonio)>></td><<if _antes>><td class="n"><<print eur(_antes.patrimonio)>></td><</if>></tr>
+<tr><td>🐷 Poupado no ano</td><td class="n"><<print eur(_r.poupado)>> (<<print _r.taxaMedia>>%)</td><<if _antes>><td class="n"><<print eur(_antes.poupado)>> (<<print _antes.taxaMedia>>%)</td><</if>></tr>
+<tr><td>🎉 Consumido em desejos e compras</td><td class="n"><<print eur(_r.consumido)>></td><<if _antes>><td class="n"><<print eur(_antes.consumido)>></td><</if>></tr>
+<tr><td>🛟 Fundo de emergência</td><td class="n"><<print num1($mesesFundo)>> meses</td><<if _antes>><td class="n"><<print num1(_antes.fundo)>> meses</td><</if>></tr>
+<tr><td>📈 Investido (valor atual)</td><td class="n"><<print eur($investido)>></td><<if _antes>><td class="n"><<print eur(_antes.investido)>></td><</if>></tr>
+<tr><td>🧾 Prestações em dívida</td><td class="n"><<print eurC(prestacoesEmFalta())>></td><<if _antes>><td class="n"><<print eur(_antes.divida)>></td><</if>></tr>
+<tr><td>😊 Bem-estar (média do ano)</td><td class="n"><<print _r.bemEstarMedio>> / 100</td><<if _antes>><td class="n"><<print _antes.bemEstar>> / 100</td><</if>></tr>
+</table>
+<<if $prestacoes.length gt 0>>
+<h3>💳 Prestações em dívida no fim do ano</h3>
+Tens <<print $prestacoes.length>> <<if $prestacoes.length eq 1>>plano<<else>>planos<</if>> de prestações por pagar: ''<<print eurC(prestacoesEmFalta())>>'' no total, dos quais cerca de <<print eurC($balancos[$balancos.length - 1].juros)>> são juros. Em janeiro, o salário chega com menos <<print eurC(prestacoesDoMes())>>.
+<<tabelaPrestacoes>>
+<<else>>
+✅ Sem prestações em dívida no fim do ano.
+<</if>>
+Melhor sequência até agora: $melhorSequencia meses · <<print $vendas.length>> vendas de investimentos · perfil ''<<print nomePerfil($perfil)>>''.
+
+<<grafico "patrimonio" "💶 Património" "€">>
+<<grafico "poupanca" "🐷 Poupança" "€">>
+<<grafico "bemEstar" "😊 Bem-estar" "">>
+
+<h3>E daqui a 10 anos?</h3>
+<<projecao>>
+
+<h3>E se tivesses seguido outra voz?</h3>
+Mesmo salário, mesmo mercado e os mesmos imprevistos que viveste este ano; só muda a estratégia.
+<<estrategias>>
+<<fala "smarty">>Cada perspetiva tem uma parte de razão. A segurança financeira resulta de um equilíbrio, não de privação nem de sorte. Valores simulados e pedagógicos.<</fala>>
+
+[[Continuar para um novo ano (refazer o questionário)->Questionário][$ano += 1; $mes to 1; $mesTotal += 1]]
+[[Terminar aqui->Fim]]
+
+
+:: Fim [ciclo] {"position": "250,650", "size": "100,100"}
+<h2>🏁 Obrigado por jogares, $nome</h2>
+<table class="tabela">
+<tr><th>Ano</th><th class="n">Património</th><th class="n">Poupança média</th><th class="n">Fundo</th><th>Perfil</th></tr>
+<<for _b range $balancos>><tr><td>Ano <<print _b.ano>></td><td class="n"><<print eur(_b.patrimonio)>></td><td class="n"><<print _b.taxaMedia>>%</td><td class="n"><<print num1(_b.fundo)>> meses</td><td><<print nomePerfil(_b.perfil)>></td></tr><</for>>
+</table>
+Conquistas: <<print $conquistas.length>> de <<print setup.conquistas.length>> · nível $nivel · $xp XP.
+
+A SmartCoin é uma aplicação educativa e não constitui aconselhamento financeiro. Podes recomeçar com outra estratégia no botão “Recomeçar” da barra lateral.
+
+
+/* ============================== DILEMAS ============================== */
+
+
+:: D01 Celebrar o salário [dilema] {"position": "1150,50", "size": "100,100"}
+<h2>🎉 Celebrar o primeiro salário</h2>
+<<fala "tiago">>parabéns pelo 1.º salário!!! 🥳 isto tem de se celebrar, bora jantar sábado à Ribeira? uns 45€ cada<</fala>>
+<<fala "smarty">>Tens <<print eur($orcamentoDesejos)>> para desejos este mês. Antes de decidir, pergunta-te: isto cabe no plano?<</fala>>
+<<if $orcamentoDesejos gte 45>>[[Ir, com o orçamento de desejos->Dilema do mês][pagar(45, "desejos"); bemEstar(10); $xp += 15; $feedback to "Estava no plano: celebraste sem tocar no fundo nem no investimento. É este o equilíbrio."; $feedbackBom to true]]<</if>>
+<<if $fundo gte 45>>[[Ir, pagando com o fundo de emergência->Dilema do mês][pagar(45, "fundo"); bemEstar(8); $feedback to "O fundo de emergência serve para imprevistos essenciais, não para jantares que se podem planear. Ficou mais pequeno para quando precisares."; $feedbackBom to false]]<</if>>
+[[Ir e pagar com o cartão de crédito->Pagamento a crédito][pedirCredito(45, "Jantar de anos do Tiago", "cartao", "consumo", "Pagaste o jantar a crédito: vai custar mais do que a conta.", false, 8)]]
+[[Não ir: este mês fico em casa->Dilema do mês][bemEstar(-5); $xp += 5; $feedback to "Poupaste, mas ficaste de fora. Às vezes é a escolha certa; se for sempre, a vida social paga o preço."; $feedbackBom to true]]
+
+
+:: D02 Queda nos mercados [dilema] {"position": "1300,50", "size": "100,100"}
+/* V08: a queda fica em $queda. Nenhuma opção dá XP: conta a razão ("D02 Porquê").
+   O compromisso do mês seguinte (o portátil) cria o caso em que o jogador precisa de liquidez. */
+<<if not $queda or $queda.mes neq $mesTotal>><<run registarQueda()>><</if>>
+<<set _z to $queda.compromisso, _inv to $etf + $cripto, _parte to $queda.falta gt 0 ? Math.min(_inv, $queda.falta) : Math.round(_inv / 2)>>
+<h2>📉 Mercados em Direto: as bolsas estão a cair</h2>
+''Correção nas bolsas: o índice mundial perde 18% numa semana e a cripto afunda 42%.'' A tua carteira passou de <<print eur($queda.antes)>> para ''<<print eur($queda.depois)>>''.
+<<fala "rui">>isto vai ao fundo 😱 eu já vendi tudo, faz o mesmo!!<</fala>>
+<p>💻 E não é só isto: o portátil com que trabalhas está a dar as últimas. No próximo mês vais ter de o substituir, por cerca de ''<<print eur(_z)>>''.</p>
+<h3>Antes de decidir</h3>
+<table class="tabela">
+<tr><td>🛟 Fundo de emergência</td><td class="n"><<print eur($queda.fundo)>></td></tr>
+<tr><td>💳 Conta à ordem</td><td class="n"><<print eur($queda.liquidez)>></td></tr>
+<tr><td>💻 Portátil no próximo mês</td><td class="n"><<print eur(_z)>></td></tr>
+<tr><td>📈 ETF e cripto que podes vender</td><td class="n"><<print eur($queda.carteira.etf + $queda.carteira.cripto)>></td></tr>
+</table>
+<<if $decisoesInformadas eq 0>><<if $motivacao eq "philanthropist" or $perfil eq "conservador">><<fala "smarty">>Uma queda assusta, e é normal sentires isso. O que aconteceu: os preços de muitas empresas desceram ao mesmo tempo. O índice mundial já passou por quedas assim e recuperou, umas vezes em meses, outras em anos, e nada o garante. A pergunta útil não é “vai voltar a subir?”, é: vais precisar deste dinheiro antes de ele ter tempo de recuperar? A resposta está no quadro acima.<</fala>><<else>><<fala "smarty">>Uma correção de 18% faz parte de investir: quem investe a longo prazo passa por várias. Antes de decidir, confirma no quadro se o fundo e a conta cobrem o portátil. É isso que separa uma decisão de um reflexo.<</fala>><</if>><<else>><<fala "smarty">>Já passaste por uma queda. Olha para o quadro e decide.<</fala>><</if>>
+[[Manter o investimento->D02 Porquê][decidirQueda("manter")]]
+<<if $liquidez gte 100 and $desbloqueado.etf>>[[Manter e investir mais 100 € da conta à ordem->D02 Porquê][decidirQueda("reforcar")]]<</if>>
+<<if _parte gt 0 and _parte lt _inv>><<link `"Vender só uma parte: " + eur(_parte)` "D02 Porquê">><<run decidirQueda("parte", _parte)>><</link>><</if>>
+[[Vender tudo (ETF e cripto)->D02 Porquê][decidirQueda("vender")]]
+
+
+:: D02 Porquê [dilema] {"position": "1300,200", "size": "100,100"}
+/* V08: a razão decide o XP e a conquista, não o botão (razaoQueda no Story JavaScript) */
+<h2>🧭 Porque decidiste assim?</h2>
+<p>Decidiste ''<<print setup.decisoesQueda[$queda.decisao]>>''. Antes de veres o resultado, escolhe a razão que mais pesou.</p>
+<p>Nenhuma opção é premiada à partida: conta se a razão bate certo com a tua situação.</p>
+[[O fundo e a conta chegam para o portátil: não vou precisar deste dinheiro tão cedo->Dilema do mês][razaoQueda("horizonte")]]
+[[O fundo e a conta não chegam para o portátil: preciso de parte deste dinheiro->Dilema do mês][razaoQueda("liquidez")]]
+[[Decidi pelo que senti: medo de perder mais, intuição ou o que os outros fizeram->Dilema do mês][razaoQueda("emocao")]]
+
+
+:: D18 Um mês depois da queda [dilema] {"position": "1450,200", "size": "100,100"}
+/* V08: os dois cenários usam a MESMA carteira ($queda.carteira) e o MESMO mercado ($queda.mult).
+   Depois chega a despesa que obriga a usar o fundo, a conta, uma venda ou o cartão. */
+<<set _c to cenariosQueda(), _z to $queda.compromisso, $queda.seguido to true, $esteMes.imprevisto to _z>>
+<h2>🔁 Um mês depois da queda</h2>
+<p>No mês passado a tua carteira caiu para <<print eur($queda.depois)>>. Decidiste ''<<print setup.decisoesQueda[$queda.decisao]>>'', porque <<print setup.razoesQueda[$queda.razao] || "não indicaste razão">>.</p>
+<p>''Mesma carteira, mesmo mercado do mês que passou, duas decisões:''</p>
+<table class="tabela">
+<tr><td>📈 Se tivesses mantido tudo</td><td class="n"><<print eur(_c.manter)>></td></tr>
+<tr><td>💶 Se tivesses vendido tudo (ETF e cripto)</td><td class="n"><<print eur(_c.vender)>></td></tr>
+<tr class="eu"><td>🧭 A tua decisão</td><td class="n"><<print eur(_c.tua)>></td></tr>
+</table>
+<p><<if _c.manter gt _c.vender>>Num só mês, manter valeu mais <<print eur(_c.manter - _c.vender)>> do que vender. A recuperação continua nos próximos meses; no balanço anual vês o ano inteiro.<<elseif _c.manter lt _c.vender>>Este mês o mercado ainda desceu: por agora, vender teria valido mais <<print eur(_c.vender - _c.manter)>>. Ninguém sabe quando acaba uma queda; por isso só deve ficar investido o dinheiro de que não vais precisar tão cedo.<<else>>Este mês o mercado ficou praticamente igual: as duas decisões valem o mesmo, por agora.<</if>></p>
+<h3>💻 O portátil avariou de vez: <<print eur(_z)>></h3>
+<p><<if $queda.decisao eq "parte">>Vendeste uma parte no mês passado: esse dinheiro já está na conta à ordem e o resto continua investido.<<elseif $queda.decisao eq "vender">>Vendeste tudo no mês passado: o dinheiro do portátil está na conta, mas o resto também saiu do mercado.<<elseif $queda.falta gt 0>>Mantiveste tudo, mas o fundo e a conta não chegavam: agora tens de juntar o que tens, vender com o mercado ainda em baixo ou usar o cartão.<<else>>O fundo de emergência cobre o portátil: o investimento não precisa de ser tocado.<</if>></p>
+<<if $fundo gte _z>>[[Pagar com o fundo de emergência->Dilema do mês][pagar(_z, "fundo", false); $dicas.fundoUsado to true; $xp += 20; $feedback to "O fundo fez o que devia: pagaste o portátil sem vender investimentos nem pedir crédito. Nos próximos meses, repõe-no."; $feedbackBom to true]]<</if>>
+<<if $liquidez gte _z>>[[Pagar com a conta à ordem->Dilema do mês][pagar(_z, "liquidez", false); $xp += 20; $feedback to "Pagaste com a conta à ordem, sem tocar no fundo nem nos investimentos."; $feedbackBom to true]]<</if>>
+<<if $fundo lt _z and $liquidez lt _z and $fundo + $liquidez gte _z>>[[Juntar a conta e o fundo->Dilema do mês][cobrirFalta(_z, "Portátil"); $dicas.fundoUsado to true; $xp += 15; $feedback to "Juntaste a conta e o fundo: pagaste sem dívida. O fundo ficou mais pequeno; repõe-no nos próximos meses."; $feedbackBom to true]]<</if>>
+<<if $fundo + $liquidez lt _z and $etf + $cripto gt 20>>[[Usar a conta e o fundo e vender investimentos para o resto->Dilema do mês][pagarVendendo(_z); $dicas.fundoUsado to true; $feedback to "Usaste o que tinhas e vendeste o resto com o mercado ainda a recuperar: essa parte da perda ficou real. Foi a falta de liquidez que obrigou à venda; é o cenário que um fundo maior evita."; $feedbackBom to false]]<</if>>
+<<if $fundo gt 0 and $fundo lt _z>>[[Usar o fundo e pôr o resto no cartão->Pagamento a crédito][pedirCredito(_z - $fundo, "Portátil novo", "cartao", "imprevisto", "O fundo não chegou: o que faltou para o portátil ficou no cartão. Um fundo maior teria evitado a dívida.", false, 0, $fundo)]]<</if>>
+[[Pagar com o cartão de crédito->Pagamento a crédito][pedirCredito(_z, "Portátil novo", "cartao", "imprevisto", "Pagaste o portátil com o cartão de crédito. As prestações vão reduzir o salário dos próximos meses.", false, -3)]]
+
+
+:: D03 A moeda do Rui caiu [dilema] {"position": "1450,50", "size": "100,100"}
+<h2>😬 A moeda do Rui caiu</h2>
+A aposta vale agora ''<<print eur($aposta.valor)>>''. Puseste <<print eur($aposta.custo)>>.
+<<fala "rui">>ok… a moeda caiu 65% 😬 nunca te disse, mas já perdi bastante noutras. vai recuperar… acho<</fala>>
+<<fala "smarty">>O Rui mostrava os ganhos, não as perdas. Volatilidade muito alta corta para os dois lados. A decisão é tua.<</fala>>
+[[Vender o que resta->Dilema do mês][venderAposta(); $xp += 20; $feedback to "Saíste com menos do que puseste. Sem culpa: é assim que a especulação costuma acabar, e agora sabes porquê."; $feedbackBom to true]]
+[[Manter: pode ser que recupere->Dilema do mês][$feedback to "Mantiveste a aposta. Pode recuperar, ou não: sem fundamentos, ninguém sabe."; $feedbackBom to false]]
+
+
+:: D04 Subsídio de Natal [dilema] {"position": "1150,200", "size": "100,100"}
+<h2>🎁 Subsídio de Natal: <<print eur($salarioBase)>> a mais</h2>
+Em dezembro o salário duplica. Há montras de Natal por todo o lado e um prazo: as entregas num PPR só contam para o IRS deste ano até ''31 de dezembro'' (dedução de 20%, até 400 € abaixo dos 35 anos).
+<<fala "tiago">>prendas, jantar de Natal, passagem de ano… este subsídio já tem destino 🎄<</fala>>
+<<fala "smarty">>Repartir é a opção que completa o fundo de emergência (agora com <<print num1(mesesFundo())>> meses) e ainda investe o resto.<</fala>>
+[[Repartir: completar o fundo e investir o resto->Dilema do mês][$xp += 50; ganhar("excedente"); $feedback to "Completaste o fundo com " + eur(repartir($salarioBase)) + " e investiste o resto pelo teu perfil. É a opção mais equilibrada."; $feedbackBom to true]]
+<<if $desbloqueado.ppr>>[[Aplicar tudo num PPR->Dilema do mês][$ppr += $salarioBase; $esteMes.crescer += $salarioBase; $irsReceber += Math.min(400, Math.round($salarioBase * 0.2)); $xp += 40; ganhar("excedente"); $feedback to "Aplicaste no PPR até 31 de dezembro: dedução de " + eur(Math.min(400, $salarioBase * 0.2)) + " no IRS, recebida em maio. O dinheiro fica para a reforma: resgatar antes obriga a devolver a dedução."; $feedbackBom to true]]<<else>><p class="vazio">🔒 Aplicar num PPR: faz primeiro o quiz do PPR (aparece nas novidades).</p><</if>>
+<<if $desbloqueado.etf>>[[Investir tudo num ETF->Dilema do mês][$etf += $salarioBase; $esteMes.crescer += $salarioBase; $xp += 25; $feedback to "Diversificado e com liquidez, mas sem benefício fiscal. O valor vai oscilar com o mercado."; $feedbackBom to true]]<<else>><p class="vazio">🔒 Investir num ETF: faz primeiro o quiz de ETF.</p><</if>>
+[[Gastar no Natal->Dilema do mês][$esteMes.consumo += $salarioBase; bemEstar(12); $feedback to "Um Natal em grande. A escolha é tua, mas o excedente do ano desapareceu em poucos dias."; $feedbackBom to false]]
+
+
+:: D05 Subsídio de férias [dilema] {"position": "1300,200", "size": "100,100"}
+<h2>🏖️ Subsídio de férias: <<print eur($salarioBase)>> a mais</h2>
+<<fala "tiago">>BARCELONA 🇪🇸 voos baratos, casa marcada, só falta a tua parte: 420€. só se vive uma vez!<</fala>>
+<<fala "smarty">>Com o subsídio, Barcelona pode caber no plano. A pergunta é o que fazes ao resto.<</fala>>
+[[Ir a Barcelona e repartir o resto->Dilema do mês][$esteMes.consumo += 420; bemEstar(15); $xp += 40; $feedback to "Foste a Barcelona com dinheiro do subsídio e repartiste os outros " + eur($salarioBase - 420) + " entre o fundo e o investimento. Viveste o presente sem sacrificar o futuro."; $feedbackBom to true; repartir($salarioBase - 420)]]
+[[Ir a Barcelona e gastar o resto em compras->Dilema do mês][$esteMes.consumo += $salarioBase; bemEstar(18); $feedback to "Umas férias em grande, mas o subsídio desapareceu todo. Nada ficou para o fundo nem para o investimento."; $feedbackBom to false]]
+[[Ficar e investir o subsídio todo->Dilema do mês][repartir($salarioBase); bemEstar(-8); $xp += 20; $feedback to "Guardaste tudo. O património agradece, a vida social nem tanto: o Tiago foi sem ti."; $feedbackBom to true]]
+
+
+:: D06 Black Friday [dilema] {"position": "1450,200", "size": "100,100"}
+<h2>📱 Black Friday: o telemóvel novo</h2>
+<<fala "loja">>Última oportunidade: o novo modelo por 899 € ou a prestações, a partir de ''75 €/mês''. 0% de juros. Leva hoje!<</fala>>
+O teu telemóvel ainda funciona.
+<<fala "smarty">>“Sem juros” não é o mesmo que grátis: são 12 meses de salário já comprometidos.<</fala>>
+[[Não comprar: o meu ainda funciona->Dilema do mês][$xp += 30; ganhar("resistente"); $feedback to "Mantiveste o plano. Se ainda o quiseres daqui a uns meses, podes poupar para ele."; $feedbackBom to true]]
+[[Comprar a prestações “sem juros” (3 a 12)->Pagamento a crédito][pedirCredito(899, "Telemóvel novo", "loja", "consumo", "Compraste o telemóvel a prestações “sem juros”.", false, 6)]]
+<<if $liquidez gte 899>>[[Comprar a pronto com a conta à ordem->Dilema do mês][pagar(899, "liquidez"); bemEstar(6); $feedback to "Pagaste a pronto, sem dívida. Foi uma escolha tua; só não estava no plano."; $feedbackBom to true]]<</if>>
+[[Comprar com o cartão de crédito->Pagamento a crédito][pedirCredito(899, "Telemóvel novo", "cartao", "consumo", "Compraste o telemóvel com o cartão de crédito.", false, 6)]]
+
+
+:: D07 Reembolso do IRS [dilema] {"position": "1150,350", "size": "100,100"}
+<h2>🧾 Chegou o reembolso do IRS: <<print eur($irsReceber)>></h2>
+É a dedução do PPR que fizeste em dezembro.
+<<fala "smarty">>É dinheiro que já tinhas posto de lado. O que lhe fazes?<</fala>>
+[[Reforçar o fundo e investir o resto->Dilema do mês][$xp += 25; $feedback to "O reembolso ganhou uma tarefa: completou o fundo e o resto foi investido."; $feedbackBom to true; repartir($irsReceber); $irsReceber to 0]]
+[[Gastar num fim de semana fora->Dilema do mês][$esteMes.consumo += $irsReceber; bemEstar(10); $irsReceber to 0; $feedback to "Aproveitaste o reembolso. Foi um prémio merecido, desde que o fundo esteja em dia."; $feedbackBom to true]]
+
+
+:: D08 Imprevisto [dilema] {"position": "1300,350", "size": "100,100"}
+<<set _i to imprevistoDoMes()>>
+<<set $esteMes.imprevisto to _i.valor>>
+<h2>⚠️ <<print _i.nome>>: <<print eur(_i.valor)>></h2>
+<<print _i.texto>>
+<<if not $dicas.fundoUsado>><<if $fundo lt _i.valor>><<fala "smarty">>É para isto que existe o fundo de emergência. Sem ele, um imprevisto vira dívida ou obriga a vender investimentos.<</fala>><<else>><<fala "smarty">>É para isto que serve o fundo de emergência.<</fala>><</if>><</if>>
+<<if $fundo gte _i.valor>>[[Pagar com o fundo de emergência->Dilema do mês][pagar(_i.valor, "fundo", false); $dicas.fundoUsado to true; $xp += 30; $feedback to "O fundo cumpriu a sua função: pagaste sem pedir emprestado. Nos próximos meses, repõe o que usaste."; $feedbackBom to true]]<<elseif $fundo gt 0>>[[Usar o fundo e pôr o resto no cartão->Pagamento a crédito][pedirCredito(_i.valor - $fundo, "Imprevisto: " + _i.nome, "cartao", "imprevisto", "O fundo não chegou: o que faltou ficou no cartão. Um fundo maior teria evitado a dívida.", false, 0, $fundo)]]<</if>>
+<<if $liquidez gte _i.valor>>[[Pagar com a conta à ordem->Dilema do mês][pagar(_i.valor, "liquidez", false); $xp += 20; $feedback to "Pagaste com dinheiro fora do fundo. Sem dívida e sem tocar no fundo."; $feedbackBom to true]]<</if>>
+<<if $etf + $cripto gt 20>>[[Vender investimentos para pagar->Dilema do mês][venderPara(_i.valor); $feedback to "Pagaste vendendo investimentos. Se o mercado estiver em baixa, a perda fica real: é o cenário que o fundo de emergência evita."; $feedbackBom to false]]<</if>>
+[[Pagar com o cartão de crédito->Pagamento a crédito][pedirCredito(_i.valor, "Imprevisto: " + _i.nome, "cartao", "imprevisto", "Pagaste o imprevisto com o cartão de crédito. As prestações vão reduzir o salário dos próximos meses.", false, -4)]]
+
+
+:: D09 A moeda do Rui [dilema] {"position": "1450,350", "size": "100,100"}
+<h2>🚀 O Rui tem uma “dica”</h2>
+<<fala "rui">>olha isto 🚀🚀 +300% num mês. ENTRA JÁ antes que seja tarde, depois n digas q n avisei 💸<</fala>>
+<<fala "smarty">>O Rui só te mostra os ganhos. Uma criptomoeda pode perder metade do valor numa semana. Se entrares, que seja um valor que aceitas perder, nunca o fundo de emergência.<</fala>>
+<<if $orcamentoDesejos gte 100>>[[Entrar com 100 € do orçamento de desejos->Dilema do mês][apostar(100, "desejos"); $feedback to "Entraste com 100 €. Pode subir muito nas próximas semanas. Repara que não precisaste de perceber o que compraste."; $feedbackBom to false]]<</if>>
+<<if $fundo gte 200>>[[Tirar 200 € do fundo de emergência->Dilema do mês][apostar(200, "fundo"); $feedback to "Tiraste 200 € do fundo para especular. O fundo existe para imprevistos; agora está mais pequeno e o dinheiro está em risco."; $feedbackBom to false]]<</if>>
+[[Pôr 100 € no cartão para entrar->Pagamento a crédito][pedirCredito(100, "Aposta na moeda do Rui", "cartao", "aposta", "Pediste emprestado para especular. Mesmo que a moeda suba, começas a perder.", false, 0)]]
+[[Dizer que não->Dilema do mês][$xp += 40; ganhar("cetico"); $feedback to "Ficaste de fora. Se a moeda subir vais sentir FOMO; se cair, vais agradecer. Especular é apostar, não investir."; $feedbackBom to true]]
+
+
+:: D10 Curso de trading [dilema] {"position": "1150,500", "size": "100,100"}
+<h2>🎓 Um curso com “lucros garantidos”</h2>
+<<fala "rui">>fiz este curso e o gajo garante 20% ao mês 🔥 300€ e ficas a saber tudo<</fala>>
+<<fala "smarty">>Retorno alto e garantido não existe. Promessas assim são o sinal clássico de burla.<</fala>>
+[[Recusar->Dilema do mês][$xp += 40; ganhar("resistente"); $feedback to "Boa decisão. 20% ao mês garantidos é o sinal clássico de um esquema."; $feedbackBom to true]]
+<<if $liquidez gte 300>>[[Pagar o curso com a conta à ordem->Dilema do mês][pagar(300, "liquidez"); $feedback to "Pagaste 300 € por uma promessa impossível. Fica a lição: desconfia sempre de lucros garantidos."; $feedbackBom to false]]<</if>>
+[[Pagar o curso com o cartão->Pagamento a crédito][pedirCredito(300, "Curso de trading", "cartao", "consumo", "Pagaste a crédito por uma promessa impossível: a dívida é real, os lucros não.", false, 0)]]
+
+
+:: D11 Dinheiro parado [dilema] {"position": "1300,500", "size": "100,100"}
+<<set _x to Math.min(1000, excedenteParado())>>
+<h2>💤 Tens <<print eur(excedenteParado())>> parados</h2>
+Entre a conta à ordem e o que o fundo tem acima da meta, há dinheiro a 0%. Com inflação de 2% ao ano, perde poder de compra todos os meses.
+<<fala "smarty">>O banco propõe um depósito a prazo de 3 anos a 2,1% (juros pagos todos os anos). A 3 anos, rende 63 € brutos por cada 1000 €. Também podes investir num ETF.<</fala>>
+[[Constituir um depósito a prazo->Dilema do mês][moverExcedente(_x, "depositos"); $xp += 30; $feedback to "O dinheiro deixou de estar parado: rende com risco muito baixo e coberto pelo Fundo de Garantia de Depósitos."; $feedbackBom to true]]
+<<if $desbloqueado.etf>>[[Investir num ETF->Dilema do mês][moverExcedente(_x, "etf"); $xp += 30; $feedback to "Investiste o excedente com horizonte longo. Vai oscilar, mas tende a crescer mais do que um depósito."; $feedbackBom to true]]<<else>><p class="vazio">🔒 Investir num ETF: faz primeiro o quiz de ETF.</p><</if>>
+[[Deixar como está->Dilema do mês][$feedback to "O dinheiro fica disponível, mas a inflação vai levando um pouco todos os meses."; $feedbackBom to false]]
+
+
+:: D12 Onde vive a poupança [dilema] {"position": "1450,500", "size": "100,100"}
+<h2>🏦 Onde vive a tua poupança?</h2>
+O fundo de emergência já cobre <<print num1(mesesFundo())>> meses. Quando chegar à meta, para onde vai a parte da poupança que hoje entra no fundo?
+<<fala "smarty">>Os Certificados de Aforro têm o capital garantido pelo Estado e juros de cerca de 2,5% ao ano, mas só se resgatam ao fim de 3 meses. Um depósito a prazo rende um pouco menos.<</fala>>
+[[Certificados de Aforro->Dilema do mês][$destinoPoupanca to "certificados"; $xp += 40; ganhar("aforrador"); $feedback to "A partir da meta do fundo, a poupança mensal passa a subscrever Certificados de Aforro. Capital garantido e juros capitalizados."; $feedbackBom to true]]
+[[Depósito a prazo->Dilema do mês][$destinoPoupanca to "depositos"; $xp += 25; ganhar("aforrador"); $feedback to "A poupança mensal vai para um depósito a prazo. Seguro, mas rende um pouco menos do que os Certificados."; $feedbackBom to true]]
+[[Continuar a pôr tudo no fundo->Dilema do mês][$destinoPoupanca to "fundo"; $feedback to "O fundo continua a crescer acima da meta. Está seguro, mas rende pouco."; $feedbackBom to false]]
+
+
+:: D13 Festival de verão [dilema] {"position": "1150,650", "size": "100,100"}
+<h2>🎶 Festival de verão: 130 €</h2>
+<<fala "tiago">>mano o festival!! 3 dias, vamos todos. compro já os bilhetes? 🎶<</fala>>
+<<if $orcamentoDesejos gte 130>>[[Ir, com o orçamento de desejos->Dilema do mês][pagar(130, "desejos"); bemEstar(12); $xp += 10; $feedback to "Estava no plano: três dias com os amigos sem tocar na poupança."; $feedbackBom to true]]<</if>>
+<<if $liquidez gte 130>>[[Ir, com a conta à ordem->Dilema do mês][pagar(130, "liquidez"); bemEstar(12); $feedback to "Foste com dinheiro fora do fundo. Sem dívida; só não estava no plano."; $feedbackBom to true]]<</if>>
+[[Ir e pagar com o cartão->Pagamento a crédito][pedirCredito(130, "Festival de verão", "cartao", "consumo", "Foste, mas a crédito: o festival vai continuar a custar nos próximos meses.", false, 12)]]
+[[Não ir->Dilema do mês][bemEstar(-6); $feedback to "Poupaste 130 €, mas o grupo foi sem ti."; $feedbackBom to true]]
+
+
+:: D14 A renda sobe [dilema] {"position": "1300,650", "size": "100,100"}
+<h2>🏠 O senhorio vai subir a renda 40 €</h2>
+As tuas despesas fixas passariam de <<print eur($despesasFixas)>> para <<print eur($despesasFixas + 40)>> por mês.
+<<fala "tiago">>e se dividíssemos um T2? ficava mais barato p/ os dois 🏠<</fala>>
+[[Aceitar o aumento->Dilema do mês][$despesasFixas += 40; $feedback to "As despesas fixas sobem 40 €. Para manter a poupança, os desejos vão ter de encolher."; $feedbackBom to true]]
+[[Partilhar casa com o Tiago (caução de 400 €)->Dilema do mês][$despesasFixas -= 60; pagar(400, "fundo", false); bemEstar(5); $xp += 30; $feedback to "Pagaste a caução e as despesas fixas descem 60 € por mês: em 7 meses recuperas a caução."; $feedbackBom to true]]
+
+
+:: D15 Aumento de salário [dilema] {"position": "1450,650", "size": "100,100"}
+<h2>💼 Recebeste um aumento de 100 €</h2>
+O teu salário habitual passa para <<print eur($salarioBase + 100)>> líquidos.
+<<fala "tiago">>aumento?! jantar por tua conta 😎<</fala>>
+<<fala "smarty">>Quando o salário sobe, é fácil o estilo de vida subir na mesma medida. Decide já onde vive o aumento.<</fala>>
+[[Poupar o aumento todo->Dilema do mês][$salarioBase += 100; $salario += 100; $plano.pou += 8; $plano.des to Math.max(0, $plano.des - 8); $xp += 40; $feedback to "O aumento vai todo para a poupança: o teu nível de vida mantém-se e a poupança sobe cerca de 8 pontos."; $feedbackBom to true]]
+[[Metade para poupar, metade para desejos->Dilema do mês][$salarioBase += 100; $salario += 100; $plano.pou += 4; $plano.des to Math.max(0, $plano.des - 4); $xp += 30; bemEstar(5); $feedback to "Dividiste o aumento: um pouco mais de vida e um pouco mais de futuro."; $feedbackBom to true]]
+[[Usar o aumento para viver melhor->Dilema do mês][$salarioBase += 100; $salario += 100; bemEstar(8); $feedback to "O aumento vai para desejos. É legítimo, mas a percentagem de poupança desce."; $feedbackBom to false]]
+
+
+:: D16 Empréstimo ao Tiago [dilema] {"position": "1150,800", "size": "100,100"}
+<h2>🤝 O Tiago pede-te 200 €</h2>
+<<fala "tiago">>mano preciso de 200€ até ao fim do mês, o carro avariou 😩 devolvo-te daqui a 3 meses, prometo<</fala>>
+<<fala "smarty">>Empresta só o que aceitarias não voltar a ver, e nunca com dinheiro do fundo de emergência.<</fala>>
+<<if $orcamentoDesejos gte 200>>[[Emprestar do orçamento de desejos->Dilema do mês][pagar(200, "desejos", false); $emprestimo to { valor: 200, mes: $mesTotal }; bemEstar(5); $feedback to "Ajudaste o Tiago sem tocar na poupança. Fica combinado: devolve daqui a 3 meses."; $feedbackBom to true]]<</if>>
+<<if $fundo gte 200>>[[Emprestar do fundo de emergência->Dilema do mês][pagar(200, "fundo", false); $emprestimo to { valor: 200, mes: $mesTotal }; bemEstar(5); $feedback to "Ajudaste o Tiago, mas com o fundo de emergência: se surgir um imprevisto, estás mais exposto."; $feedbackBom to false]]<</if>>
+[[Dizer que não posso->Dilema do mês][bemEstar(-6); $feedback to "Disseste que não. Protegeste o teu plano, mas o Tiago ficou desiludido."; $feedbackBom to true]]
+
+
+:: D17 Convite do mês [dilema] {"position": "1300,800", "size": "100,100"}
+<<set _c to conviteDoMes()>>
+<h2>💬 <<print _c.nome>>: <<print eur(_c.valor)>></h2>
+<<if _c.quem eq "loja">><<fala "loja">><<print _c.texto>><</fala>><<else>><<fala "tiago">><<print _c.texto>><</fala>><</if>>
+<<fala "smarty">>Pergunta-te: isto estava no plano do mês? Tens <<print eur($orcamentoDesejos)>> para desejos.<</fala>>
+<<if $orcamentoDesejos gte _c.valor>>[[Sim, com o orçamento de desejos->Dilema do mês][pagar(_c.valor, "desejos"); bemEstar(_c.quem eq "loja" ? 4 : 10); $xp += 10; $feedback to "Estava no plano: dinheiro bem gasto, sem tocar na poupança."; $feedbackBom to true]]<</if>>
+[[Sim, pagando com o cartão->Pagamento a crédito][pedirCredito(_c.valor, _c.nome, "cartao", "consumo", "Pagaste a crédito, a 15,9% TAEG. Fica mais caro do que parece.", false, _c.quem eq "loja" ? 4 : 8)]]
+[[Não, este mês não->Dilema do mês][bemEstar(_c.quem eq "loja" ? 0 : -5); $xp += 10; $feedback to "Mantiveste o plano."; $feedbackBom to true]]
+
+:: Q01 Quiz ETF [storylet quiz] {"position": "1750,1000", "size": "100,100"}
+<h2>📈 Quiz: ETF de índice global</h2>
+<<fala "smarty">>Antes de investir num produto, convém percebê-lo. Acerta 3 de 4 (75%) para desbloquear o ETF. Cada resposta certa nova vale 10 XP.<</fala>>
+<div class="form perguntas">
+<p>''1. O que é um ETF de índice global?''</p>
+<label><<radiobutton "_q1" "a">> Uma conta poupança com capital garantido</label>
+<label><<radiobutton "_q1" "b">> Um fundo cotado em bolsa que replica um índice com centenas de empresas</label>
+<label><<radiobutton "_q1" "c">> Uma criptomoeda</label>
+<p>''2. O teu ETF desceu de 1000 € para 820 €. Já perdeste 180 €?''</p>
+<label><<radiobutton "_q2" "a">> Sim, definitivamente</label>
+<label><<radiobutton "_q2" "b">> Só se venderes agora; até lá é uma desvalorização</label>
+<label><<radiobutton "_q2" "c">> Não, o ETF tem capital garantido</label>
+<p>''3. Depois de uma queda de 18%, continuas a investir 100 € por mês. O que acontece?''</p>
+<label><<radiobutton "_q3" "a">> Compras as mesmas unidades de antes</label>
+<label><<radiobutton "_q3" "b">> Compras cerca de 22% mais unidades com o mesmo dinheiro</label>
+<label><<radiobutton "_q3" "c">> Pagas o dobro das comissões</label>
+<p>''4. Qual é o horizonte adequado para um ETF de índice global?''</p>
+<label><<radiobutton "_q4" "a">> Algumas semanas</label>
+<label><<radiobutton "_q4" "b">> Até ao fim do ano</label>
+<label><<radiobutton "_q4" "c">> 5 anos ou mais</label>
+</div>
+[[Submeter respostas->Resultado do quiz][$quiz to { id: "etf", r: [_q1, _q2, _q3, _q4] }]]
+[[Agora não->Dilema do mês]]
+
+:: Q02 Quiz PPR [storylet quiz] {"position": "1900,1000", "size": "100,100"}
+<h2>🏦 Quiz: Plano Poupança Reforma</h2>
+<<fala "smarty">>O PPR dá benefício fiscal, mas prende o dinheiro até à reforma. Acerta 3 de 4 (75%) para o desbloquear. Cada resposta certa nova vale 10 XP.<</fala>>
+<div class="form perguntas">
+<p>''1. O que significa PPR?''</p>
+<label><<radiobutton "_q1" "a">> Plano Poupança Reforma</label>
+<label><<radiobutton "_q1" "b">> Plano de Pagamento Rápido</label>
+<label><<radiobutton "_q1" "c">> Produto de Poupança de Risco</label>
+<p>''2. Tens 23 anos e aplicas 1000 € num PPR em dezembro. Quanto podes deduzir ao IRS?''</p>
+<label><<radiobutton "_q2" "a">> 0 €</label>
+<label><<radiobutton "_q2" "b">> 200 € (20%, até 400 € abaixo dos 35 anos)</label>
+<label><<radiobutton "_q2" "c">> 1000 €</label>
+<p>''3. Até quando tens de aplicar para contar no IRS deste ano?''</p>
+<label><<radiobutton "_q3" "a">> 31 de dezembro</label>
+<label><<radiobutton "_q3" "b">> 30 de junho do ano seguinte</label>
+<label><<radiobutton "_q3" "c">> Até entregares a declaração</label>
+<p>''4. Se resgatares o PPR daqui a um ano para pagar férias, o que acontece?''</p>
+<label><<radiobutton "_q4" "a">> Nada</label>
+<label><<radiobutton "_q4" "b">> Devolves a dedução, agravada em 10% por cada ano</label>
+<label><<radiobutton "_q4" "c">> Perdes todo o capital</label>
+</div>
+[[Submeter respostas->Resultado do quiz][$quiz to { id: "ppr", r: [_q1, _q2, _q3, _q4] }]]
+[[Agora não->Dilema do mês]]
+
+:: Resultado do quiz [quiz] {"position": "1825,1150", "size": "100,100"}
+/* Corrige qualquer quiz (Q01, Q02). Respostas certas e explicações em StoryInit (setup.gabarito).
+   Pontos: 10 XP por cada resposta certa A MAIS do que o melhor resultado anterior
+   (repetir o quiz não dá pontos a dobrar). */
+<<set _g to setup.gabarito[$quiz.id]>>
+<<set _n to _g.certas.length, _acertos to 0>>
+<<for _i to 0; _i lt _n; _i++>><<if $quiz.r[_i] eq _g.certas[_i]>><<set _acertos += 1>><</if>><</for>>
+<<set _pct to Math.round(_acertos / _n * 100)>>
+<<set _antes to Math.round($quizzes[$quiz.id] / 100 * _n)>>
+<<set _ganhos to Math.max(0, _acertos - _antes) * 10>>
+<<set $xp += _ganhos>>
+<<set $quizzes[$quiz.id] to Math.max($quizzes[$quiz.id], _pct)>>
+<h2>🧠 <<print _g.titulo>>: _acertos de _n (_pct%)</h2>
+<<if _pct gte 75>>
+<<ganhar _g.badge>>
+✅ Passaste!<<if _ganhos gt 0>> +_ganhos XP de literacia.<</if>>
+<<if not $desbloqueado[$quiz.id]>><<set $desbloqueado[$quiz.id] to true>><div class="caixa">🔓 ''<<print $quiz.id.toUpperCase()>> desbloqueado!'' A partir do próximo salário, a parte investida pelo teu perfil inclui o <<print $quiz.id.toUpperCase()>>. Também o podes escolher nos dilemas.</div><</if>>
+<<else>>
+❌ Ainda não chegaste aos 75%.<<if _ganhos gt 0>> +_ganhos XP pelas respostas novas certas.<</if>> Lê as explicações e tenta outra vez no próximo mês.
+<</if>>
+<<for _i to 0; _i lt _n; _i++>><<if $quiz.r[_i] neq _g.certas[_i]>><p>❌ ''Pergunta <<print _i + 1>>:'' <<print _g.explica[_i]>></p><</if>><</for>>
+
+[[Voltar ao dilema do mês->Dilema do mês]]
+
+
+/* ============================== STORYLETS ============================== */
+
+
+:: S01 Boas-vindas [storylet] {"position": "1150,1000", "size": "100,100"}
+<h2>👋 Bem-vindo/a!</h2>
+O SmartCoin ajuda-te a perceber o que fazes ao teu dinheiro ao longo do ano. Em que te queres focar primeiro?
+
+[[🛟 Proteger-me de imprevistos->Dilema do mês][$foco to "proteger"]]
+[[📈 Fazer o dinheiro crescer->Dilema do mês][$foco to "crescer"]]
+[[🎉 Viver bem sem me endividar->Dilema do mês][$foco to "viver"]]
+
+
+:: S02 Primeiro salário [storylet] {"position": "1300,1000", "size": "100,100"}
+<h2>🌟 O teu primeiro salário distribuído</h2>
+Dar uma tarefa a cada euro é o primeiro passo: não dá para melhorar o que não se planeia.
+
+[[Voltar ao dilema do mês->Dilema do mês]]
+
+
+:: S03 Desafio [storylet] {"position": "1450,1000", "size": "100,100"}
+<h2>🎯 Um desafio para ti</h2>
+Desafio: chegar a ''3 meses de fundo de emergência'' (<<print eur(3 * $despesasFixas)>>). Aceitas?
+
+[[Aceito!->Dilema do mês][$desafio to true]]
+[[Agora não->Dilema do mês]]
+
+
+:: S04 Mês difícil [storylet] {"position": "1600,1000", "size": "100,100"}
+<h2>🌧️ Mês difícil?</h2>
+<<set $dicas.s04 += 1>>Pelo segundo mês seguido ficaste abaixo da meta de $metaPoupanca%. Acontece a toda a gente. Queres ajustar a meta para algo mais realista?
+
+[[Sim, baixar a meta para 10%->Dilema do mês][$metaPoupanca to 10]]
+[[Não, no próximo mês consigo->Dilema do mês]]
+
+
+:: S05 Três seguidos [storylet] {"position": "1150,1150", "size": "100,100"}
+<h2>🔥 3 meses seguidos!</h2>
+Três meses seguidos a cumprir a meta de poupança. Os hábitos começam assim: repetição atrás de repetição. +30 XP de bónus!
+
+[[Boa!->Dilema do mês][$xp += 30]]
+
+
+:: S06 Dica do foco [storylet] {"position": "1300,1150", "size": "100,100"}
+<h2>💡 Uma dica para o teu foco</h2>
+<<if $foco eq "proteger">>Agenda uma transferência automática para o fundo no dia do salário: o que não vês, não gastas.
+<<elseif $foco eq "crescer">>Investir o mesmo valor todos os meses, sem tentar adivinhar o mercado, chama-se investimento periódico: compras mais quando está barato.
+<<else>>Põe os desejos numa conta à parte: quando acaba, acaba, e não precisas de cartão de crédito.<</if>>
+
+[[Obrigado!->Dilema do mês]]
+
+
+:: S07 Desafio cumprido [storylet] {"position": "1450,1150", "size": "100,100"}
+<<ganhar "desafio">>
+<h2>🏆 Desafio cumprido!</h2>
+O fundo de emergência cobre 3 meses de despesas. Um imprevisto sério já não te obriga a pedir emprestado. +50 XP!
+
+[[Fantástico->Dilema do mês][$xp += 50]]
+
+
+:: S08 Subiste de nível [storylet] {"position": "1600,1150", "size": "100,100"}
+<<set $nivelVisto to $nivel>>
+<h2>⭐ Subiste para o nível $nivel: <<print setup.niveis[$nivel - 1]>>!</h2>
+Cada $xpPorNivel XP é um novo nível. O nível mede literacia (planear, proteger, decidir com informação), nunca o retorno dos investimentos.
+
+[[Continuar->Dilema do mês]]
+
+
+:: S09 Escudo [storylet] {"position": "1150,1300", "size": "100,100"}
+<h2>🛡️ Uma recompensa pela tua constância</h2>
+Cinco meses seguidos a cumprir a meta! Escolhe a tua recompensa:
+
+[[Um escudo (protege a sequência num mês mau)->Dilema do mês][$escudos += 1]]
+[[100 XP de bónus->Dilema do mês][$xp += 100]]
+
+
+:: S10 O Tiago devolveu [storylet] {"position": "1300,1300", "size": "100,100"}
+<h2>💸 O Tiago devolveu os 200 €</h2>
+<<fala "tiago">>como prometido 🙏 obrigado por me teres safado<</fala>>
+
+[[Pôr na conta à ordem->Dilema do mês][$liquidez += $emprestimo.valor; $emprestimo to { valor: 0, mes: 0 }; bemEstar(5)]]
+
+
+:: S11 Inflação [storylet] {"position": "1450,1300", "size": "100,100"}
+<h2>📉 O dinheiro parado está a encolher</h2>
+A inflação simulada (2% ao ano) já levou <<print eur($perdaInflacao)>> ao dinheiro parado na conta à ordem. Deixar tudo parado parece seguro, mas tem um custo.
+
+[[Percebido->Dilema do mês]]
+
+
+:: S12 Saudades [storylet] {"position": "1600,1300", "size": "100,100"}
+/* Aparece quando o bem-estar desce abaixo de 35. Se o utilizador sair com o Tiago,
+   a novidade fica concluída ($saidaTiago) e não volta a aparecer no mês seguinte. */
+<h2>😕 O Tiago tem saudades tuas</h2>
+<<fala "tiago">>já n te vejo há séculos 😕 bora sair? jantar na baixa, uns 35€. ou só um passeio na Foz, como quiseres<</fala>>
+O teu bem-estar está em $bemEstar. Poupar é importante, mas abdicar de tudo não se aguenta um ano inteiro.
+<<fala "smarty">>Estar com os amigos também faz parte de um ano equilibrado. Se o dinheiro estiver curto, há programas que não custam nada.<</fala>>
+
+<<if $orcamentoDesejos gte 35>>[[🍝 Jantar com o Tiago, com o orçamento de desejos (35 €)->Dilema do mês][pagar(35, "desejos"); bemEstar(15); $saidaTiago to $mesTotal; $xp += 10]]<</if>>
+<<if $orcamentoDesejos lt 35 and $liquidez gte 35>>[[🍝 Jantar com o Tiago, com a conta à ordem (35 €)->Dilema do mês][pagar(35, "liquidez"); bemEstar(15); $saidaTiago to $mesTotal; $xp += 5]]<</if>>
+[[🌊 Passeio na Foz com o Tiago (não custa nada)->Dilema do mês][bemEstar(12); $saidaTiago to $mesTotal; $xp += 10]]
+[[Reservar mais 5% para desejos a partir do próximo mês->Dilema do mês][$plano.des += 5; $plano.pou to Math.max(0, $plano.pou - 5)]]
+[[Agora não->Dilema do mês]]
+
+
+:: Story JavaScript [script]
+/* ============================================================================
+   MOTOR DO TEMPLATE (adaptado de "Hábitos Verdes" para ciclos mensais).
+   Não precisas de mexer aqui. As regras do jogo estão nas passagens
+   "Resultados" e "Fim do mês"; os dilemas em "Dilema do mês".
+============================================================================ */
+Config.history.controls  = false;   /* sem botões de voltar atrás */
+Config.history.maxStates = 1;
+
+(function () {
+  "use strict";
+
+  var UI = {
+    pt: { badges: "Conquistas", unlocked: "Conquista desbloqueada!", locked: "Bloqueada",
+          restart: "Recomeçar", restartAsk: "Recomeçar do início? Perdes todo o progresso.",
+          level: "Nível", nothingNew: "Sem novidades este mês.", lastMonths: "últimos 12 meses",
+          months: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"] },
+    en: { badges: "Badges", unlocked: "Badge unlocked!", locked: "Locked",
+          restart: "Restart", restartAsk: "Start over? You'll lose all progress.",
+          level: "Level", nothingNew: "Nothing new this month.", lastMonths: "last 12 months",
+          months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] }
+  };
+  function t(k) { var l = setup.idioma || "pt"; return (UI[l] || UI.pt)[k]; }
+  function V() { return State.variables; }
+
+  setup.conquistas = [];
+  var antes = null, deltas = {};
+
+  /* ---------- Funções para usar nas passagens e condições ---------- */
+  /* mês do ano: 1 = janeiro ... 12 = dezembro */
+  window.mesDoAno = function () { return V().mes; };
+  window.nomeDoMes = function () { var n = t("months")[V().mes - 1]; return n.charAt(0).toUpperCase() + n.slice(1); };
+  window.nomeCurtoMes = function (m) { return t("months")[(m || V().mes) - 1].slice(0, 3); };
+  /* storylets e dilemas: novo("X") = nunca visto; naoEsteMes("X") = ainda não visto este mês; naoEsteAno("X") */
+  window.novo = function (p) { return !(p in (V().vistas || {})); };
+  window.naoEsteMes = function (p) { return (V().vistas || {})[p] !== V().mesTotal; };
+  window.naoEsteAno = function (p) { var m = (V().vistas || {})[p]; return m === undefined || Math.ceil(m / 12) !== V().ano; };
+  /* o dilema deste mês já foi resolvido? */
+  window.dilemaResolvido = function () { return V().dilemaMes === V().mesTotal; };
+  /* soma dos meses registados este ano de um campo do histórico */
+  window.somaAno = function (campo) {
+    return (V().historico || []).filter(function (h) { return h.ano === V().ano; })
+      .reduce(function (a, d) { return a + (Number(d[campo]) || 0); }, 0);
+  };
+
+  /* Regista que uma storylet ou dilema foi visto (tags "storylet" e "dilema") */
+  $(document).on(":passagestart", function (ev) {
+    var tags = ev.passage.tags;
+    if (tags.indexOf("storylet") < 0 && tags.indexOf("dilema") < 0) return;
+    var v = V().vistas || (V().vistas = {});
+    v[ev.passage.title || ev.passage.name] = V().mesTotal;
+    if (tags.indexOf("dilema") >= 0) V().dilemaMes = V().mesTotal;
+  });
+
+  /* lê "esteMes.pou" ou "xp" */
+  function ler(caminho) {
+    return String(caminho).split(".").reduce(function (o, k) { return o == null ? undefined : o[k]; }, State.variables);
+  }
+
+  /* ---------- Conquistas ---------- */
+  Macro.add(["novaConquista", "newBadge"], { handler: function () {
+    var a = this.args;
+    if (!setup.conquistas.some(function (c) { return c.id === a[0]; }))
+      setup.conquistas.push({ id: a[0], icon: a[1], nome: a[2], desc: a[3] || "", cond: a[4] || "" });
+    if (!V().conquistas) V().conquistas = [];
+  } });
+  function dar(id) {
+    var c = setup.conquistas.find(function (x) { return x.id === id; });
+    var lista = V().conquistas || (V().conquistas = []);
+    if (!c || lista.indexOf(id) >= 0) return;
+    lista.push(id);
+    toast(c.icon, t("unlocked"), c.nome);
+  }
+  Macro.add(["ganhar", "award"], { handler: function () { dar(this.args[0]); } });
+  window.ganhar = dar;   /* também dá para usar dentro de um link: [[...][ganhar("cetico")]] */
+  function verificar() {
+    setup.conquistas.forEach(function (c) {
+      if (!c.cond) return;
+      try { if (Scripting.evalTwineScript(c.cond)) dar(c.id); }
+      catch (e) { console.warn("Condição inválida na conquista " + c.id, e); }
+    });
+  }
+
+  function toast(icon, title, text) {
+    var $box = $("#toasts");
+    if (!$box.length) $box = $('<div id="toasts"></div>').appendTo(document.body);
+    var $t = $('<div class="toast"><div class="toast-icon"></div><div><div class="toast-title"></div><div class="toast-text"></div></div></div>');
+    $t.find(".toast-icon").text(icon); $t.find(".toast-title").text(title); $t.find(".toast-text").text(text);
+    $box.append($t);
+    setTimeout(function () { $t.addClass("show"); }, 20);
+    setTimeout(function () { $t.removeClass("show"); setTimeout(function () { $t.remove(); }, 400); }, 3500);
+  }
+
+  /* ---------- Barra lateral ---------- */
+  /* <<mostrar "variável" "rótulo" "unidade" [máximo] ["inverso"]>> */
+  Macro.add(["mostrar", "show"], { handler: function () {
+    var nome = this.args[0], rotulo = this.args[1] || nome, unidade = this.args[2] || "";
+    var max = Number(this.args[3]) || 0, inverso = this.args[4] === "inverso" || this.args[4] === "inverse";
+    var v = ler(nome);
+    if (v === undefined) return this.error("a variável $" + nome + " não existe (cria-a em StoryInit)");
+    var txt = typeof v === "number" ? v.toLocaleString("pt-PT", { maximumFractionDigits: 1 }) : v;
+    var $s = $('<div class="stat"><div class="stat-top"><span class="stat-label"></span><span class="stat-value"></span></div></div>');
+    $s.find(".stat-label").text(rotulo);
+    $s.find(".stat-value").text(txt + unidade + (max ? " / " + max : ""));
+    var d = deltas[nome];
+    if (d) {
+      var bom = inverso ? d < 0 : d > 0;
+      $('<span class="delta"></span>').addClass(bom ? "good" : "bad").text((d > 0 ? "+" : "") + d.toLocaleString("pt-PT", { maximumFractionDigits: 1 }))
+        .appendTo($s.find(".stat-value"));
+    }
+    if (max > 0) {
+      $('<div class="bar"><div class="bar-fill"></div></div>').appendTo($s).find(".bar-fill")
+        .css("width", Math.max(0, Math.min(100, v / max * 100)) + "%").toggleClass("done", v >= max);
+    }
+    $(this.output).append($s);
+  } });
+
+  /* <<cartaoNivel>> — nível e barra de XP ($xpPorNivel XP por nível) */
+  Macro.add(["cartaoNivel", "levelCard"], { handler: function () {
+    var porNivel = V().xpPorNivel || 100;
+    var xp = V().xp || 0, nv = V().nivel || 1, resto = (xp % porNivel) / porNivel * 100;
+    var $c = $('<div class="level"><div class="level-badge"></div><div class="level-info"><div class="level-name"></div><div class="bar xp"><div class="bar-fill"></div></div><div class="level-xp"></div></div></div>');
+    $c.find(".level-badge").text(nv);
+    var nomes = setup.niveis || [];
+    $c.find(".level-name").text(t("level") + " " + nv + (nomes[nv - 1] ? " · " + nomes[nv - 1] : ""));
+    if (nomes.length && nv >= nomes.length) resto = 100;
+    if (nomes.length && nv === nomes.length - 1 && xp >= porNivel * nv) resto = 100;
+    $c.find(".bar-fill").css("width", resto + "%");
+    var falta = (nomes.length && nv === nomes.length - 1 && xp >= porNivel * nv && typeof window.faltaMestria === "function") ? " · para " + nomes[nv] + ": " + window.faltaMestria() : "";
+    $c.find(".level-xp").text(xp + " XP" + (deltas.xp > 0 ? "  (+" + deltas.xp + ")" : "") + falta);
+    $(this.output).append($c);
+  } });
+
+  function grelha(grande) {
+    var ganhas = V().conquistas || [];
+    var $g = $('<div class="badge-grid"></div>').toggleClass("big", !!grande);
+    setup.conquistas.forEach(function (c) {
+      var tem = ganhas.indexOf(c.id) >= 0;
+      var $b = $('<div class="badge" tabindex="0"><div class="badge-icon"></div><div class="badge-tip"><strong></strong><span></span></div></div>')
+        .toggleClass("earned", tem).attr("aria-label", c.nome + ". " + c.desc);
+      $b.find(".badge-icon").text(c.icon);
+      $b.find("strong").text(c.nome);
+      $b.find("span").text(c.desc + (tem ? "" : " · " + t("locked")));
+      $g.append($b);
+    });
+    return $g;
+  }
+  Macro.add(["painelConquistas", "badgesPanel"], { handler: function () {
+    var n = (V().conquistas || []).length;
+    $(this.output).append($('<h3 class="panel-title"></h3>').text(t("badges") + " · " + n + "/" + setup.conquistas.length), grelha(false));
+  } });
+
+  Macro.add(["recomecar", "restartButton"], { handler: function () {
+    $('<button type="button" class="btn-restart"></button>').text("↺ " + t("restart"))
+      .on("click", function () { if (confirm(t("restartAsk"))) Engine.restart(); }).appendTo(this.output);
+  } });
+
+  /* <<grafico "campo" "rótulo" "unidade">> — barras dos últimos 12 meses de $historico */
+  Macro.add(["grafico", "chart"], { handler: function () {
+    var campo = this.args[0], rotulo = this.args[1] || campo, unidade = this.args[2] || "";
+    var meses = (V().historico || []).slice(-12);
+    var vals = meses.map(function (d) { return Number(d[campo]) || 0; });
+    var max = Math.max.apply(null, vals.map(Math.abs).concat([1]));
+    var $c = $('<div class="chart"><div class="chart-title"></div><div class="chart-plot"></div></div>');
+    $c.find(".chart-title").text(rotulo + " · " + t("lastMonths"));
+    meses.forEach(function (d, i) {
+      var v = vals[i];
+      $('<div class="chart-col"><div class="chart-val"></div><div class="chart-bar"></div><div class="chart-x"></div></div>')
+        .attr("title", d.rotulo + " (ano " + d.ano + "): " + Math.round(v) + " " + unidade)
+        .find(".chart-val").text(v ? Math.round(v) : "").end()
+        .find(".chart-bar").css("height", (Math.abs(v) / max * 100) + "%").toggleClass("neg", v < 0).end()
+        .find(".chart-x").text(d.rotulo).end()
+        .appendTo($c.find(".chart-plot"));
+    });
+    $(this.output).append($c);
+  } });
+
+  /* <<fala "tiago">>texto<</fala>> — mensagem de uma personagem (Tiago, Rui, Smarty, Loja) */
+  var PERSONAGENS = {
+    tiago:  { nome: "Tiago",  papel: "Melhor amigo",          letra: "T" },
+    rui:    { nome: "Rui",    papel: "Colega de trabalho",    letra: "R" },
+    smarty: { nome: "Smarty", papel: "Assistente SmartCoin",  letra: "S" },
+    loja:   { nome: "Loja",   papel: "Publicidade",           letra: "€" }
+  };
+  Macro.add(["fala", "says"], { tags: null, handler: function () {
+    var p = PERSONAGENS[this.args[0]] || PERSONAGENS.smarty;
+    var $m = $('<div class="fala"><span class="fala-av"></span><div><div class="fala-quem"><b></b> <small></small></div><div class="fala-texto"></div></div></div>')
+      .addClass(this.args[0]);
+    $m.find(".fala-av").text(p.letra); $m.find("b").text(p.nome); $m.find("small").text(p.papel);
+    $m.find(".fala-texto").wiki(this.payload[0].contents);
+    $(this.output).append($m);
+  } });
+
+  /* ---------- Depois de cada passagem ---------- */
+  $(document).on(":passagedisplay", function () {
+    if (typeof window.atualizar === "function") window.atualizar();
+    /* diferenças (+20, -1) desde a passagem anterior, para a barra lateral */
+    var agora = {};
+    (function recolher(obj, pre) {
+      Object.keys(obj).forEach(function (k) {
+        var v = obj[k];
+        if (typeof v === "number") agora[pre + k] = v;
+        else if (v && typeof v === "object" && !Array.isArray(v) && pre === "") recolher(v, k + ".");
+      });
+    })(State.variables, "");
+    deltas = {};
+    if (antes) Object.keys(agora).forEach(function (k) {
+      if (typeof antes[k] === "number" && agora[k] !== antes[k]) deltas[k] = Math.round((agora[k] - antes[k]) * 100) / 100;
+    });
+    antes = agora;
+    verificar();
+    /* "Novidades" sem storylets → mensagem */
+    $(".novidades").each(function () {
+      if (!$(this).find("a").length) $(this).append($('<p class="vazio"></p>').text(t("nothingNew")));
+    });
+    var $c = $("#story-caption");
+    if ($c.length) $c.empty().wiki(Story.get("StoryCaption").processText());
+  });
+
+  /* Limpa linhas em branco a mais (deixadas por <<set>>, <<if>>, etc.) */
+  $(document).on(":passagerender", function (ev) {
+    var root = ev.content;
+    function isBr(n) { return n && n.nodeName === "BR"; }
+    function blank(n) { return n && n.nodeType === 3 && !n.nodeValue.trim(); }
+    function block(n) { return n && n.nodeType === 1 && (/^(DIV|H1|H2|H3|H4|P|UL|OL|TABLE|LABEL)$/.test(n.nodeName) || $(n).is("a.link-internal")); }
+    $(root).find("br").each(function () {
+      var nx = this.nextSibling; while (blank(nx)) nx = nx.nextSibling;
+      var pv = this.previousSibling; while (blank(pv)) pv = pv.previousSibling;
+      if (block(nx) || block(pv)) $(this).remove();
+    });
+    while (root.firstChild && (isBr(root.firstChild) || blank(root.firstChild))) root.removeChild(root.firstChild);
+  });
+})();
+
+
+/* ============================================================================
+   MOTOR FINANCEIRO DO SMARTCOIN. Funções curtas, usadas nas passagens.
+   Os valores (taxas, quedas, perfis) estão aqui em cima para afinar o jogo.
+============================================================================ */
+(function () {
+  "use strict";
+  function V() { return State.variables; }
+
+  setup.taxas = { fundo: 0.02, depositos: 0.021, certificados: 0.025, inflacao: 0.02, cartao: 0.159 };
+  setup.perfis = {
+    conservador: { nome: "Conservador", etf: 30, ppr: 70, cripto: 0 },
+    moderado:    { nome: "Moderado",    etf: 60, ppr: 35, cripto: 5 },
+    agressivo:   { nome: "Agressivo",   etf: 65, ppr: 15, cripto: 20 }
+  };
+  /* tendência e volatilidade mensal de cada produto (mercado simulado) */
+  setup.mercado = { etf: [0.006, 0.035], ppr: [0.003, 0.012], cripto: [0.01, 0.13] };
+  /* a aposta do Rui: parece compensar, até ao dia em que deixa de compensar */
+  setup.trajetoAposta = [1.45, 1.30, 1.10, 0.35, 0.80, 0.70, 1.05, 0.85, 0.90, 0.95, 1.00, 0.90];
+  setup.imprevistos = [
+    { nome: "O portátil avariou", texto: "Usas o portátil para trabalhar. A reparação não pode esperar.", valor: 380 },
+    { nome: "Dentista", texto: "Uma dor de dentes que não passa. Consulta e tratamento.", valor: 240 },
+    { nome: "Óculos novos", texto: "A graduação mudou e já não vês bem ao computador.", valor: 190 },
+    { nome: "Revisão do carro", texto: "O carro de que dependes para ir trabalhar chumbou na inspeção.", valor: 330 },
+    { nome: "Multa de estacionamento", texto: "Ficaste dez minutos a mais. A multa chegou pelo correio.", valor: 120 }
+  ];
+  setup.convites = [
+    { nome: "Jantar de anos na Ribeira", quem: "tiago", texto: "bora jantar sábado à Ribeira?? é o meu aniv, n podes faltar 🎉", valor: 45 },
+    { nome: "Concerto no Coliseu", quem: "tiago", texto: "arranjei bilhetes p/ o concerto de sexta, ficas com um? 🎸", valor: 60 },
+    { nome: "Ténis de edição limitada", quem: "loja", texto: "Edição limitada. Restam 3 pares no teu tamanho.", valor: 220 },
+    { nome: "Fim de semana no Gerês", quem: "tiago", texto: "casa no Gerês c/ o pessoal do curso, 2 noites. alinhas? 🌲", valor: 90 }
+  ];
+
+  var r2 = function (v) { return Math.round(v); };
+  window.eur = function (v) { return (Math.round(v || 0) + 0).toLocaleString("pt-PT") + " €"; };
+  window.num1 = function (v) { return (Math.round((v || 0) * 10) / 10).toLocaleString("pt-PT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+  window.pct = function (v) { return Math.round(v || 0) + "%"; };
+  window.bemEstar = function (d) { V().bemEstar = Math.clamp(V().bemEstar + d, 0, 100); };
+
+  /* Indicadores calculados (barra lateral) */
+  window.investido = function () { var v = V(); return v.etf + v.ppr + v.cripto; };
+  window.prestacoesEmFalta = function () { return V().prestacoes.reduce(function (a, p) { return a + p.valor * p.meses; }, 0); };
+  window.patrimonio = function () {
+    var v = V();
+    return v.fundo + v.liquidez + v.depositos + v.certificados + investido() + v.aposta.valor - prestacoesEmFalta();
+  };
+  window.mesesFundo = function () { var f = V().despesasFixas; return f > 0 ? V().fundo / f : (V().fundo > 0 ? 99 : 0); };
+  window.atualizar = function () {
+    var v = V(); if (v.fundo === undefined) return;
+    ["fundo", "liquidez", "etf", "ppr", "cripto", "depositos", "certificados"].forEach(function (k) { v[k] = r2(v[k]); });
+    v.divida = r2(prestacoesEmFalta());
+    v.prestacoesMes = r2(prestacoesDoMes());
+    v.patrimonio = r2(patrimonio());
+    v.mesesFundo = Math.round(mesesFundo() * 10) / 10;
+    v.investido = r2(investido());
+    if (v.xpPorNivel) v.nivel = nivelDe(v.xp);
+  };
+  /* Salário indicado pelo utilizador (questionário): inválido → 1100 € */
+  window.salarioValido = function (x) { var n = Math.round(Number(x)); return n > 0 ? n : 1100; };
+  /* Níveis de literacia: $xpPorNivel por nível; o último exige a mestria dos dois objetivos (GDD 5.2) */
+  window.mestria = function () { var q = V().quizzes || {}; return mesesFundo() >= 3 && q.etf >= 75 && q.ppr >= 75; };
+  window.faltaMestria = function () {
+    var q = V().quizzes || {}, f = [];
+    if (mesesFundo() < 3) f.push("fundo de 3 meses");
+    if (!(q.etf >= 75)) f.push("quiz de ETF");
+    if (!(q.ppr >= 75)) f.push("quiz de PPR");
+    return f.join(", ");
+  };
+  window.nivelDe = function (xp) {
+    var max = (setup.niveis || []).length || 99, n = Math.min(max, Math.floor((xp || 0) / V().xpPorNivel) + 1);
+    if (n === max && !mestria()) n = max - 1;
+    return n;
+  };
+
+  /* Perfil: soma das três respostas (0 a 6) */
+  window.perfilDe = function (a, b, c) { var s = Number(a) + Number(b) + Number(c); return s <= 2 ? "conservador" : s <= 4 ? "moderado" : "agressivo"; };
+  window.nomePerfil = function (p) { return (setup.perfis[p] || setup.perfis.moderado).nome; };
+  window.textoAlocacao = function (p) { var a = setup.perfis[p]; return a.etf + "% ETF · " + a.ppr + "% PPR · " + a.cripto + "% cripto"; };
+  /* divide um valor a investir pelo perfil */
+  /* Só investe nos produtos desbloqueados pelo quiz (comportamento 2.1). Sem nenhum desbloqueado,
+     a parte a investir vai para o fundo de emergência (devolvida em "fundo"). */
+  window.alocar = function (valor) {
+    var v = V(), a = setup.perfis[v.perfil] || setup.perfis.moderado, d = v.desbloqueado || { etf: true, ppr: true };
+    if (!d.etf && !d.ppr) return { etf: 0, ppr: 0, cripto: 0, fundo: r2(valor) };
+    var we = d.etf ? a.etf : 0, wp = d.ppr ? a.ppr : 0, tot = we + wp + a.cripto;
+    var etf = r2(valor * we / tot), ppr = r2(valor * wp / tot);
+    return { etf: etf, ppr: ppr, cripto: Math.max(0, valor - etf - ppr), fundo: 0 };
+  };
+
+  /* Pagar um valor. origem: "desejos", "liquidez", "fundo", "cartao" ou "prestacoes".
+     Quando é o utilizador a escolher cartão ou prestações, o dilema usa pedirCredito() e a
+     passagem "Pagamento a crédito". Aqui, o que faltar (fundo ou conta insuficientes) vai
+     automaticamente para o cartão em 12 prestações, e fica um aviso em $avisoCredito.
+     consumo = conta para o destino "Consumir". */
+  window.pagar = function (valor, origem, consumo) {
+    var v = V(), falta = valor;
+    if (consumo !== false) v.esteMes.consumo += valor;
+    if (origem === "prestacoes") { criarPlano(valor, "Compra a prestações", "loja", 12); return; }
+    if (origem === "cartao") { criarPlano(valor, "Cartão de crédito", "cartao", 12); return; }
+    if (origem === "desejos") { var d = Math.min(v.orcamentoDesejos, falta); v.orcamentoDesejos -= d; falta -= d; if (consumo !== false) v.esteMes.consumo -= d; }
+    if (origem === "desejos" || origem === "liquidez") { var l = Math.min(v.liquidez, falta); v.liquidez -= l; falta -= l; }
+    if (origem === "fundo") { var f = Math.min(v.fundo, falta); v.fundo -= f; falta -= f; }
+    if (falta > 0) faltaNoCartao(falta, "Valor em falta");
+  };
+  /* vender investimentos para pagar (ETF primeiro, depois cripto) */
+  window.venderPara = function (valor) {
+    var v = V(), falta = valor;
+    ["etf", "cripto"].forEach(function (p) { var x = Math.min(v[p], falta); v[p] -= x; falta -= x; });
+    if (falta > 0) faltaNoCartao(falta, "Valor em falta");
+  };
+  /* cobre uma falta com a conta, depois o fundo e por fim o cartão; devolve a explicação */
+  window.cobrirFalta = function (valor, nome) {
+    var v = V(), falta = valor, partes = [];
+    var l = Math.min(v.liquidez, falta); if (l > 0) { v.liquidez -= l; falta -= l; partes.push(eur(l) + " da conta à ordem"); }
+    var f = Math.min(v.fundo, falta); if (f > 0) { v.fundo -= f; falta -= f; partes.push(eur(f) + " do fundo de emergência"); }
+    if (falta > 0) { faltaNoCartao(falta, nome || "Valor em falta"); partes.push(eur(falta) + " no cartão de crédito"); }
+    return partes.join(", ");
+  };
+  function faltaNoCartao(valor, nome) {
+    /* faltas automáticas do mesmo mês juntam-se num só plano de 12 prestações */
+    var v = V(), ant = v.prestacoes.find(function (p) { return p.auto && p.mesCriado === v.mesTotal && p.nome === nome; });
+    if (ant) { valor += ant.capital; v.prestacoes.splice(v.prestacoes.indexOf(ant), 1); }
+    var s = criarPlano(valor, nome, "cartao", 12);
+    var novo = v.prestacoes[v.prestacoes.length - 1]; novo.auto = true; novo.mesCriado = v.mesTotal;
+    V().avisoCredito = (V().avisoCredito ? V().avisoCredito + " " : "") + "⚠️ Faltaram " + eurC(valor) + ", que foram para o cartão de crédito em 12 prestações de " + eurC(s.prestacao) + ": custo real " + eurC(s.total) + " (" + eurC(s.juros) + " de juros).";
+  }
+
+  /* ---------- Crédito: cartão (TAEG 15,9%) e compras a prestações "sem juros" (TAEG 0%) ---------- */
+  setup.credito = { taeg: { cartao: 0.159, loja: 0 }, min: 3, max: 12 };
+  window.eurC = function (v) { return (Math.round((v || 0) * 100) / 100).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; };
+  /* prestação constante (sistema francês) a partir da TAEG: taxa mensal = (1 + TAEG)^(1/12) − 1 */
+  window.simularCredito = function (valor, tipo, n) {
+    var taeg = setup.credito.taeg[tipo] || 0, r = Math.pow(1 + taeg, 1 / 12) - 1;
+    var p = r > 0 ? valor * r / (1 - Math.pow(1 + r, -n)) : valor / n;
+    p = Math.round(p * 100) / 100;
+    var total = Math.round(p * n * 100) / 100;
+    return { prestacao: p, total: total, juros: Math.round((total - valor) * 100) / 100, taeg: taeg, n: n };
+  };
+  window.criarPlano = function (valor, nome, tipo, n) {
+    var s = simularCredito(valor, tipo, n);
+    V().prestacoes.push({ nome: nome, tipo: tipo, valor: s.prestacao, meses: n, n: n, capital: valor, total: s.total, juros: s.juros });
+    return s;
+  };
+  /* Prepara um pagamento a crédito e leva o utilizador à passagem "Pagamento a crédito".
+     uso: "consumo", "imprevisto", "aposta" ou "outro"; be = efeito no bem-estar; doFundo = parte paga já com o fundo */
+  window.pedirCredito = function (valor, nome, tipo, uso, feedback, bom, be, doFundo) {
+    V().credito = { valor: Math.round(valor * 100) / 100, nome: nome, tipo: tipo, uso: uso || "consumo", feedback: feedback || "", bom: !!bom,
+      be: be || 0, doFundo: doFundo || 0, voltar: State.passage };
+  };
+  window.confirmarCredito = function (n) {
+    var v = V(), c = v.credito; if (!c) return;
+    n = Math.clamp(Math.round(Number(n) || 12), setup.credito.min, setup.credito.max);
+    if (c.doFundo > 0) { var f = Math.min(v.fundo, c.doFundo); v.fundo -= f; }
+    var s = criarPlano(c.valor, c.nome, c.tipo, n);
+    if (c.uso === "consumo") v.esteMes.consumo += c.valor;
+    if (c.uso === "aposta") { v.aposta.valor += c.valor; v.aposta.custo += c.valor; v.esteMes.apostar += c.valor; v.totalApostado += c.valor; }
+    if (c.be) bemEstar(c.be);
+    v.feedback = (c.feedback ? c.feedback + " " : "") + "Custo real: " + eurC(s.total) + " em " + n + " prestações de " + eurC(s.prestacao) +
+      (s.juros > 0 ? ", ou seja, " + eurC(s.juros) + " de juros (TAEG 15,9%)." : ", sem juros (TAEG 0%), mas com o salário dos próximos " + n + " meses comprometido.");
+    v.feedbackBom = c.bom;
+    v.credito = null;
+  };
+  window.prestacoesDoMes = function () { return V().prestacoes.reduce(function (a, p) { return a + (p.meses > 0 ? p.valor : 0); }, 0); };
+
+  /* <<simulacaoCredito>> — custo real para 3 a 12 prestações do pagamento em $credito */
+  Macro.add("simulacaoCredito", { handler: function () {
+    var v = V(), c = v.credito; if (!c) return;
+    var base = v.despesasFixas + prestacoesDoMes();
+    var $t = $('<table class="tabela"><thead><tr><th class="n">Prestações</th><th class="n">Por mês</th><th class="n">Total pago</th><th class="n">Juros</th><th class="n">Encargos/salário</th></tr></thead><tbody></tbody></table>');
+    for (var n = setup.credito.min; n <= setup.credito.max; n++) {
+      var s = simularCredito(c.valor, c.tipo, n), sb = v.salarioBase || v.salario, peso = sb > 0 ? (base + s.prestacao) / sb * 100 : 999;
+      var $r = $('<tr><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td></tr>');
+      $r.find("td").eq(0).text(n); $r.find("td").eq(1).text(eurC(s.prestacao)); $r.find("td").eq(2).text(eurC(s.total));
+      $r.find("td").eq(3).text(s.juros > 0 ? eurC(s.juros) : "0,00 €").toggleClass("mau", s.juros > 0);
+      $r.find("td").eq(4).text(Math.round(peso) + "%").toggleClass("mau", peso > 100);
+      $t.find("tbody").append($r);
+    }
+    $(this.output).append($t);
+  } });
+  /* <<tabelaPrestacoes>> — prestações em curso: valor mensal, meses em falta e total em dívida */
+  Macro.add("tabelaPrestacoes", { handler: function () {
+    var lista = V().prestacoes; if (!lista.length) return;
+    var $t = $('<table class="tabela"><thead><tr><th>Prestação</th><th class="n">Por mês</th><th class="n">Faltam</th><th class="n">Em dívida</th><th class="n">Juros</th></tr></thead><tbody></tbody></table>');
+    var tm = 0, td = 0;
+    lista.forEach(function (p) {
+      var $r = $('<tr><td></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td></tr>');
+      $r.find("td").eq(0).text((p.tipo === "cartao" ? "💳 " : "🛍️ ") + p.nome + (p.tipo === "cartao" ? " (cartão, TAEG 15,9%)" : " (sem juros)"));
+      $r.find("td").eq(1).text(eurC(p.valor)); $r.find("td").eq(2).text(p.meses + " de " + (p.n || p.meses));
+      $r.find("td").eq(3).text(eurC(p.valor * p.meses)); $r.find("td").eq(4).text(eurC(p.juros || 0));
+      tm += p.valor; td += p.valor * p.meses; $t.find("tbody").append($r);
+    });
+    $t.find("tbody").append($('<tr class="total"><td><b>Total</b></td><td class="n"></td><td></td><td class="n"></td><td></td></tr>')
+      .find("td").eq(1).html("<b>" + eurC(tm) + "</b>").end().eq(3).html("<b>" + eurC(td) + "</b>").end().end());
+    $(this.output).append($t);
+  } });
+
+  /* ---------- Saúde financeira: encargos fixos (despesas fixas + prestações) face ao salário ---------- */
+  setup.saude = {
+    saudavel: { icone: "💚", nome: "Saudável", texto: "Encargos baixos, fundo completo e nenhuma prestação." },
+    estavel:  { icone: "💙", nome: "Estável", texto: "As contas estão equilibradas." },
+    risco:    { icone: "🟠", nome: "Em risco", texto: "Os encargos ocupam quase todo o salário, ou há prestações sem fundo de emergência." },
+    falido:   { icone: "🛑", nome: "Falido", texto: "Despesas fixas e prestações são maiores do que o salário." }
+  };
+  window.saudeFinanceira = function () {
+    var v = V(), prest = prestacoesDoMes(), enc = v.despesasFixas + prest, sal = v.salarioBase || v.salario, taxa = sal > 0 ? enc / sal : 9;
+    var nivel = taxa > 1 ? "falido" : (taxa > 0.8 || (prest > 0 && mesesFundo() < 1)) ? "risco"
+      : (taxa <= 0.6 && prest === 0 && mesesFundo() >= 3) ? "saudavel" : "estavel";
+    return { nivel: nivel, encargos: enc, prestacoes: prest, salario: sal, taxa: taxa };
+  };
+  Macro.add("saude", { handler: function () {
+    var s = saudeFinanceira(), d = setup.saude[s.nivel];
+    var $b = $('<div class="saude"><span class="saude-icone"></span><div><div class="saude-nome"></div><div class="saude-texto"></div></div></div>').addClass("saude-" + s.nivel);
+    $b.find(".saude-icone").text(d.icone);
+    $b.find(".saude-nome").text("Saúde financeira: " + d.nome);
+    $b.find(".saude-texto").text(eur(s.encargos) + " de encargos (" + eur(V().despesasFixas) + " fixas + " + eur(s.prestacoes) + " de prestações) para " + eur(s.salario) + " de salário: " + Math.round(s.taxa * 100) + "%. " + d.texto);
+    $(this.output).append($b);
+  } });
+  $(document).on(":passagedisplay", function () {
+    if (!V().prestacoes) return;
+    var n = saudeFinanceira().nivel;
+    $("body").removeClass("saude-saudavel saude-estavel saude-risco saude-falido").addClass("saude-" + n);
+  });
+
+  window.vender = function (produto) { var v = V(), x = v[produto]; v.liquidez += x; v[produto] = 0; v.vendas.push({ mes: v.mesTotal, produto: produto, valor: x }); return x; };
+  window.apostar = function (valor, origem) {
+    var v = V(); pagar(valor, origem, false);
+    v.aposta.valor += valor; v.aposta.custo += valor; v.esteMes.apostar += valor; v.totalApostado += valor;
+  };
+  window.venderAposta = function () { var v = V(), x = v.aposta.valor; v.liquidez += x; v.aposta = { valor: 0, custo: 0, meses: 0 }; return x; };
+  /* um excedente (subsídio, reembolso) repartido: completa o fundo e investe o resto pelo perfil */
+  window.repartir = function (valor) {
+    var v = V(), alvo = v.metaFundo * v.despesasFixas, fe = Math.max(0, Math.min(valor, alvo - v.fundo));
+    v.fundo += fe; var a = alocar(valor - fe);
+    v.etf += a.etf; v.ppr += a.ppr; v.cripto += a.cripto; v.fundo += a.fundo;
+    v.esteMes.crescer += a.etf + a.ppr; v.esteMes.apostar += a.cripto; v.esteMes.fe += fe + a.fundo;
+    return fe;
+  };
+  /* poupança mensal para os Certificados de Aforro ou depósitos (quando o fundo está completo) */
+  window.depositar = function (destino, valor) { V()[destino] += valor; };
+  /* dinheiro "a mais": liquidez, ou fundo acima da meta */
+  window.excedenteParado = function () { var v = V(); return v.liquidez + Math.max(0, v.fundo - v.metaFundo * v.despesasFixas); };
+  window.moverExcedente = function (valor, destino) {
+    var v = V(), l = Math.min(v.liquidez, valor); v.liquidez -= l; v.fundo -= (valor - l);
+    v[destino] += valor; if (destino === "etf" || destino === "ppr") v.esteMes.crescer += valor;
+  };
+
+  /* Mercado do mês: multiplicador de cada produto */
+  function randn() { var u = 0, w = 0; while (!u) u = Math.random(); while (!w) w = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); }
+  window.mercadoDoMes = function () {
+    var v = V(), m = {}, bonus = { etf: 0.045, ppr: 0.012, cripto: 0.11 };
+    Object.keys(setup.mercado).forEach(function (p) {
+      var mu = setup.mercado[p][0] + (v.recuperacao > 0 ? bonus[p] : 0);
+      m[p] = Math.max(0.5, 1 + mu + setup.mercado[p][1] * Math.clamp(randn(), -2, 2));
+    });
+    if (v.recuperacao > 0) v.recuperacao -= 1;
+    /* para o histórico (e para o epílogo), a queda do mês conta como parte do movimento do mercado */
+    var q = v.quedaEsteMes || { etf: 1, ppr: 1, cripto: 1 };
+    m.hist = { etf: m.etf * q.etf, ppr: m.ppr * q.ppr, cripto: m.cripto * q.cripto };
+    v.quedaEsteMes = null;
+    return m;
+  };
+  /* Queda de mercado: aplicada já, para o jogador decidir com a carteira a vermelho */
+  window.quedaDeMercado = function () {
+    var v = V(), antes = investido(), choque = { etf: 0.82, ppr: 0.94, cripto: 0.58 };
+    v.etf = r2(v.etf * choque.etf); v.ppr = r2(v.ppr * choque.ppr); v.cripto = r2(v.cripto * choque.cripto);
+    v.quedaEsteMes = choque; v.recuperacao = 6;
+    return { antes: antes, depois: investido() };
+  };
+  /* ---------- V08 · Queda: liquidez, decisão, razão e os dois cenários ---------- */
+  setup.decisoesQueda = { manter: "manter o investimento", reforcar: "manter e investir mais 100 €", parte: "vender só uma parte", vender: "vender tudo (ETF e cripto)" };
+  setup.razoesQueda = { horizonte: "não ias precisar do dinheiro tão cedo", liquidez: "precisavas de parte do dinheiro para o portátil", emocao: "seguiste o que sentiste no momento" };
+  /* o compromisso do mês seguinte: 1,6 vezes as despesas fixas, entre 600 € e 1500 €.
+     Quem tem o fundo perto da meta consegue pagá-lo; quem tem pouco fundo precisa de liquidez. */
+  window.compromissoQueda = function () { return Math.clamp(Math.round(1.6 * V().despesasFixas / 10) * 10, 600, 1500); };
+  window.registarQueda = function () {
+    var v = V(), q = quedaDeMercado(), z = compromissoQueda();
+    v.queda = { mes: v.mesTotal, ano: v.ano, antes: q.antes, depois: q.depois,
+      carteira: { etf: v.etf, ppr: v.ppr, cripto: v.cripto }, fundo: v.fundo, liquidez: v.liquidez,
+      compromisso: z, falta: Math.max(0, z - v.fundo - v.liquidez),
+      decisao: "", razao: "", informada: false, vendido: 0, partes: { etf: 0, cripto: 0 }, mult: null, seguido: false };
+  };
+  window.decidirQueda = function (d, valor) {
+    var v = V(), q = v.queda, sold = { etf: 0, cripto: 0 };
+    if (d === "reforcar") { v.liquidez -= 100; v.etf += 100; v.esteMes.crescer += 100; }
+    if (d === "vender") valor = v.etf + v.cripto;
+    if (d === "parte" || d === "vender") {
+      var falta = valor;
+      ["etf", "cripto"].forEach(function (p) { var x = Math.min(v[p], falta); if (x > 0) { v[p] = r2(v[p] - x); falta -= x; sold[p] = x; v.vendas.push({ mes: v.mesTotal, produto: p, valor: x }); } });
+      v.liquidez += sold.etf + sold.cripto;
+    }
+    q.decisao = d; q.partes = sold; q.vendido = sold.etf + sold.cripto;
+  };
+  window.razaoQueda = function (r) {
+    var v = V(), q = v.queda, d = q.decisao, falta = q.falta > 0, mantem = d === "manter" || d === "reforcar";
+    var disp = eur(q.fundo + q.liquidez), z = eur(q.compromisso), seg = v.motivacao === "philanthropist" || v.perfil === "conservador", f;
+    q.razao = r;
+    /* se o que falta é maior do que tudo o que se pode vender, vender tudo também é coerente */
+    var tudoFalta = q.falta >= q.carteira.etf + q.carteira.cripto;
+    q.informada = (r === "horizonte" && !falta && mantem) || (r === "liquidez" && falta && (d === "parte" || (d === "vender" && tudoFalta)));
+    if (q.informada) {
+      v.xp += d === "reforcar" ? 40 : 30; v.decisoesInformadas += 1; ganhar("decisao");
+      /* uma venda por necessidade não conta como venda em pânico na projeção */
+      v.vendas.forEach(function (x) { if (x.mes === v.mesTotal) x.necessidade = true; });
+      f = mantem ? "Decisão informada: o fundo e a conta (" + disp + ") cobrem o portátil (" + z + "), por isso podes dar tempo ao mercado. Manter não é sempre o certo; é o certo quando estás protegido."
+                 : "Decisão informada: vendeste só o que faltava para o portátil e o resto continua investido. Vender por necessidade, e só o necessário, é diferente de vender em pânico. Um fundo maior teria evitado até esta venda.";
+      if (seg && mantem) f += " Se a oscilação te tira o sono, a resposta não é vender numa queda: é rever o perfil e investir menos nos próximos meses.";
+    } else {
+      v.xp += 5;
+      if (r === "emocao") f = "Decidir pelo medo, pela intuição ou pelo que os outros fazem é a armadilha mais comum numa queda" + (d === "vender" ? ", e foi o que o Rui fez" : "") + ". O que devia decidir está no quadro: " + disp + " disponíveis para um portátil de " + z + ".";
+      else if (r === "horizonte" && falta) f = "O quadro dizia outra coisa: o fundo e a conta somam " + disp + " e o portátil custa " + z + ". Faltam " + eur(q.falta) + ", que no próximo mês vão ter de vir de algum lado.";
+      else if (r === "liquidez" && !falta) f = "O quadro dizia o contrário: o fundo e a conta (" + disp + ") chegam para o portátil (" + z + "). É precisamente para isso que existe o fundo de emergência.";
+      else if (r === "horizonte") f = "Disseste que não ias precisar do dinheiro tão cedo, mas vendeste: a perda ficou real sem necessidade.";
+      else if (mantem) f = "Reconheceste que faltam " + eur(q.falta) + " para o portátil, mas mantiveste tudo: no próximo mês vais ter de vender à pressa ou usar o cartão.";
+      else f = "Precisavas de " + eur(q.falta) + " para o portátil, mas vendeste tudo (" + eur(q.vendido) + "): o resto da perda ficou real sem necessidade.";
+    }
+    v.feedback = f; v.feedbackBom = q.informada;
+  };
+  /* valor de uma carteira (ETF, PPR, cripto) depois do mercado do mês, mais o dinheiro vendido */
+  function valorCenario(c, m, sold, extraEtf) {
+    var etf = c.etf - sold.etf + extraEtf, cr = c.cripto - sold.cripto;
+    return Math.round(etf * m.etf) + Math.round(c.ppr * m.ppr) + Math.round(cr * m.cripto) + sold.etf + sold.cripto - extraEtf;
+  }
+  window.cenariosQueda = function () {
+    var q = V().queda, c = q.carteira, m = q.mult || { etf: 1, ppr: 1, cripto: 1 }, nada = { etf: 0, cripto: 0 };
+    return { manter: valorCenario(c, m, nada, 0), vender: valorCenario(c, m, { etf: c.etf, cripto: c.cripto }, 0),
+      tua: valorCenario(c, m, q.partes || nada, q.decisao === "reforcar" ? 100 : 0) };
+  };
+  /* paga com a conta, depois o fundo, depois vende ETF e cripto; o que faltar vai para o cartão */
+  window.pagarVendendo = function (valor) {
+    var v = V(), falta = valor;
+    var l = Math.min(v.liquidez, falta); v.liquidez -= l; falta -= l;
+    var f = Math.min(v.fundo, falta); v.fundo -= f; falta -= f;
+    ["etf", "cripto"].forEach(function (p) { var x = Math.min(v[p], falta); if (x > 0) { v[p] = r2(v[p] - x); falta -= x; v.vendas.push({ mes: v.mesTotal, produto: p, valor: x, necessidade: true }); } });
+    if (falta > 0) faltaNoCartao(falta, "Portátil");
+  };
+  /* ---------- V08 · Dicas: regra de entrada (dificuldade observada) e de saída ---------- */
+  /* S04: dois meses seguidos abaixo da meta; no máximo 2 vezes; nunca com a meta já em 10% */
+  window.dificuldadePoupanca = function () {
+    var v = V(), h = v.historico, ant = h.length ? h[h.length - 1] : null;
+    var antBaixo = ant && ant.salario > 0 && Math.round(ant.poupanca / ant.salario * 100) < v.metaPoupanca;
+    return v.mesTotal >= 3 && v.esteMes.taxa < v.metaPoupanca && antBaixo && v.dicas.s04 < 2 && v.metaPoupanca > 10;
+  };
+  window.trajetoAposta = function (meses) { return setup.trajetoAposta[Math.min(meses, setup.trajetoAposta.length - 1)]; };
+  window.imprevistoDoMes = function () { var v = V(), i = setup.imprevistos[(v.mesTotal + v.ano) % setup.imprevistos.length];
+    return { nome: i.nome, texto: i.texto, valor: Math.round(i.valor * (1 + 0.05 * (v.ano - 1))) }; };
+  window.conviteDoMes = function () { return setup.convites[V().mesTotal % setup.convites.length]; };
+  /* Novo mês: guarda o vencimento e as despesas fixas indicados e desconta as prestações do mês */
+  window.iniciarMes = function (salario, fixas, fixar) {
+    var v = V();
+    v.salario = Math.max(0, Math.round(Number(salario) || 0));
+    if (fixar && v.salario > 0) v.salarioBase = v.salario;   /* "passa a ser o meu salário habitual" */
+    v.despesasFixas = Math.max(0, Math.round(Number(fixas) || 0));
+    v.avisoCredito = ""; v.feedback = ""; v.orcamentoDesejos = 0;
+    var p = pagarPrestacoes();
+    v.esteMes = { salario: Math.max(0, Math.round((v.salario - p) * 100) / 100), prestacoes: p, nec: 0, des: 0, pou: 0, taxa: 0, fe: 0, crescer: 0, apostar: 0, consumo: 0, imprevisto: 0 };
+    if (p > v.salario) v.esteMes.faltaPrestacoes = cobrirFalta(p - v.salario, "Prestações que o salário não cobriu");
+  };
+  window.pagarPrestacoes = function () {
+    var v = V(), total = 0;
+    v.prestacoes.forEach(function (p) { if (p.meses > 0) { total += p.valor; p.meses -= 1; } });
+    total = Math.round(total * 100) / 100;
+    v.prestacoes = v.prestacoes.filter(function (p) { return p.meses > 0; });
+    return total;
+  };
+  window.resumoAno = function (ano) {
+    var h = V().historico.filter(function (x) { return x.ano === ano; });
+    var soma = function (c) { return h.reduce(function (a, x) { return a + (Number(x[c]) || 0); }, 0); };
+    var salarios = soma("salario");
+    return { meses: h.length, poupado: soma("poupanca"), consumido: soma("consumo"), investidoNoAno: soma("crescer") + soma("apostar"),
+      taxaMedia: salarios ? Math.round(soma("poupanca") / salarios * 100) : 0,
+      bemEstarMedio: h.length ? Math.round(soma("bemEstar") / h.length) : 0 };
+  };
+
+  /* <<projecao>> — "E daqui a 10 anos?" (GDD 8.5): repete o ritmo de contribuição do ano (ETF + PPR)
+     com um retorno médio simulado de 6% ao ano; compara com o mesmo dinheiro parado (inflação). */
+  Macro.add("projecao", { handler: function () {
+    var v = V(), h = v.historico.filter(function (x) { return x.ano === v.ano; });
+    var total = h.reduce(function (a, x) { return a + (Number(x.crescer) || 0); }, 0);
+    var meses = h.filter(function (x) { return x.crescer > 0; }).length;
+    var panico = v.vendas.filter(function (x) { return Math.ceil(x.mes / 12) === v.ano && !x.necessidade; }).length, c = total / 12;
+    var fv = function (c, n) { var r = 0.06 / 12; return c * (Math.pow(1 + r, n) - 1) / r; };
+    var parado = function (c, n) { var s = 0; for (var k = 1; k <= n; k++) s += c / Math.pow(1 + setup.taxas.inflacao, (n - k) / 12); return s; };
+    var $o = $(this.output);
+    $('<p class="nota"></p>').text("Este ano investiste em ETF/PPR em " + meses + " de " + h.length + " meses (" + eur(total) + ", média de " + eur(c) + " por mês)" +
+      (panico ? " e vendeste em pânico " + panico + (panico === 1 ? " vez" : " vezes") : "") + ". A projeção repete esse ritmo com um retorno médio simulado de 6% ao ano.").appendTo($o);
+    if (c < 1) { $o.wiki('<<fala "smarty">>Este ano não investiste, por isso a projeção é 0 €. Com 100 € por mês durante 10 anos chegarias a cerca de ' + eur(fv(100, 120)) + '. O tempo é o ingrediente que não se compra mais tarde.<</fala>>'); return; }
+    var $t = $('<table class="tabela"><thead><tr><th>Com ' + eur(c) + ' por mês</th><th class="n">Investido</th><th class="n">Valor projetado</th></tr></thead><tbody></tbody></table>');
+    [["Manter o ritmo durante 10 anos", c * 120, eur(fv(c, 120)), true], ["Manter o ritmo durante 30 anos", c * 360, eur(fv(c, 360))],
+     ["O mesmo dinheiro parado na conta, 10 anos (inflação 2%)", c * 120, eur(parado(c, 120)) + " de poder de compra"]].forEach(function (l) {
+      var $r = $('<tr><td></td><td class="n"></td><td class="n"></td></tr>').toggleClass("eu", !!l[3]);
+      $r.find("td").eq(0).text(l[0]); $r.find("td").eq(1).text(eur(l[1])); $r.find("td").eq(2).text(l[2]); $t.find("tbody").append($r);
+    });
+    $o.append($t);
+    $o.wiki(panico ? '<<fala "smarty">>Cada venda em pânico tira dinheiro do mercado no pior momento e interrompe os juros compostos. Num ano parece pouco; em 30 anos é a maior diferença entre quem mantém e quem foge.<</fala>>'
+                   : '<<fala "smarty">>Nos primeiros meses quase não se nota; ao fim de 30 anos os juros valem mais do que o dinheiro que puseste. É por isso que o efeito desta escolha só aparece agora.<</fala>>');
+    $('<p class="nota"></p>').text("Valores simulados e pedagógicos; rendimentos passados não garantem rendimentos futuros.").appendTo($o);
+  } });
+
+  /* <<destinos>> — barra dos quatro destinos do dinheiro este mês (GDD 8.1) */
+  Macro.add("destinos", { handler: function () {
+    var m = V().esteMes;
+    var d = [["Consumir agora", m.des + m.consumo, "#e08e00"], ["Proteger", m.fe, "#1baf7a"], ["Fazer crescer", m.crescer, "#2a78d6"], ["Apostar", m.apostar, "#8a4fc4"]];
+    var tot = d.reduce(function (a, x) { return a + Math.max(0, x[1]); }, 0) || 1;
+    var $b = $('<div class="destinos"><div class="destinos-barra"></div><div class="destinos-legenda"></div></div>');
+    d.forEach(function (x) {
+      $('<i></i>').css({ width: (Math.max(0, x[1]) / tot * 100) + "%", background: x[2] }).attr("title", x[0]).appendTo($b.find(".destinos-barra"));
+      $('<span><i></i></span>').append(document.createTextNode(x[0] + " " + eur(x[1]))).find("i").css("background", x[2]).end().appendTo($b.find(".destinos-legenda"));
+    });
+    $(this.output).append($b);
+  } });
+
+  /* <<estrategias>> — o mesmo ano com outra voz (GDD 8.2): mesmo salário, mercado e imprevistos */
+  function simular(id, meses) {
+    var s = { fundo: 0, conta: 0, divida: 0, etf: 0, ppr: 0, cripto: 0, be: 60 }, fixas = V().despesasFixas;
+    meses.forEach(function (h) {
+      var pag = Math.min(s.divida, 150); s.divida -= pag; var a = (h.salario || V().salario) - pag, pou;
+      if (id === "tiago") { pou = 0; s.be += 8; } else if (id === "parado") { pou = Math.min(a * 0.4, a - fixas); s.be -= 10; } else { pou = a * 0.2; s.be += 4; }
+      s.be = Math.clamp(s.be - 4, 0, 100);
+      if (id === "parado") { var f = Math.max(0, Math.min(pou, 3 * fixas - s.fundo)); s.fundo += f; s.conta += pou - f; }
+      else if (id === "rui") s.cripto += pou;
+      else if (id === "smarty") { var g = Math.max(0, Math.min(pou, 3 * fixas - s.fundo)); s.fundo += g; s.etf += (pou - g) * 0.6; s.ppr += (pou - g) * 0.4; }
+      if (h.mult) { s.etf *= h.mult.etf; s.ppr *= h.mult.ppr; s.cripto *= h.mult.cripto; }
+      if (h.imprevisto) { var x = h.imprevisto, u = Math.min(s.fundo, x); s.fundo -= u; x -= u; u = Math.min(s.conta, x); s.conta -= u; x -= u;
+        if (id === "rui") { u = Math.min(s.cripto, x); s.cripto -= u; x -= u; } s.divida += x; }
+      s.fundo *= 1 + setup.taxas.fundo / 12; if (s.divida > 0) s.divida *= 1 + setup.taxas.cartao / 12;
+    });
+    return { valor: s.fundo + s.conta + s.etf + s.ppr + s.cripto - s.divida, fundo: s.fundo / fixas, divida: s.divida, be: Math.round(s.be) };
+  }
+  Macro.add("estrategias", { handler: function () {
+    var v = V(), meses = v.historico.filter(function (h) { return h.ano === v.ano; });
+    var linhas = [
+      ["Viver o momento (Tiago)", "tiago", "Melhor vida social; os imprevistos viram dívida."],
+      ["Poupar tudo, não investir", "parado", "Protegido, mas sem vida social e com dinheiro parado."],
+      ["Apostar (Rui)", "rui", "Depende da sorte; um imprevisto obriga a vender."],
+      ["Equilíbrio (Smarty)", "smarty", "Protege primeiro, investe com horizonte, vive o presente."]
+    ];
+    var ini = v.balancos.length > 1 ? v.balancos[v.balancos.length - 2].patrimonio : 0;
+    var $t = $('<table class="tabela"><thead><tr><th>Estratégia</th><th class="n">Ganho no ano</th><th class="n">Fundo</th><th class="n">Dívida</th><th class="n">Bem-estar</th></tr></thead><tbody></tbody></table>');
+    var lin = function (nome, nota, r, meu) {
+      var $r = $('<tr><td><b></b><br><small></small></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td></tr>').toggleClass("eu", !!meu);
+      $r.find("b").text(nome); $r.find("small").text(nota);
+      $r.find("td").eq(1).text(eur(r.valor)); $r.find("td").eq(2).text((Math.round(r.fundo * 10) / 10).toLocaleString("pt-PT") + " meses");
+      $r.find("td").eq(3).text(eur(r.divida)); $r.find("td").eq(4).text(r.be);
+      $t.find("tbody").append($r);
+    };
+    lin("O teu percurso", "O que realmente fizeste este ano.", { valor: patrimonio() - ini, fundo: mesesFundo(), divida: prestacoesEmFalta(), be: v.bemEstar }, true);
+    linhas.forEach(function (l) { lin(l[0], l[2], simular(l[1], meses)); });
+    $(this.output).append($t);
+  } });
+})();
+
+
+:: Story Stylesheet [stylesheet]
+/* ============================================================================
+   ASPETO VISUAL. Muda as cores aqui em cima.
+============================================================================ */
+:root {
+  --bg: #f5f5f2; --surface: #ffffff; --text: #1d1d1b; --muted: #6b6a65; --border: #e3e2dc;
+  --accent: #0c7650;   /* cor principal (botões, barras): verde SmartCoin */
+  --storylet: #2a78d6; /* cor das storylets (novidades) */
+  --dilema: #8a4fc4;   /* cor dos dilemas do mês */
+  --xp: #eda100; --good: #1a8a4a; --bad: #c4462a; --radius: 12px;
+}
+html, body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { font-size: 17px; line-height: 1.6; }
+#story { margin-left: 20em; }
+#passages { max-width: 44em; }
+.passage { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2em 2.2em; }
+.passage, .passage-in { transition: none !important; opacity: 1 !important; }
+.passage h1, .passage h2 { margin-top: 0; line-height: 1.2; }
+
+/* Ligações = botões */
+.passage a.link-internal { display: block; margin: .6em 0 0; padding: .8em 1.1em; color: var(--text); text-decoration: none;
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); transition: border-color .15s, box-shadow .15s; }
+.passage a.link-internal:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.passage a.link-internal::after { content: " →"; color: var(--accent); }
+
+/* Storylets na página "Dilema do mês" (secção Novidades) */
+.novidades a.link-internal { border-color: var(--storylet); border-left-width: 6px; font-weight: 600; }
+.novidades a.link-internal::before { content: "NOVO"; font-size: .65em; font-weight: 700; letter-spacing: .08em; color: #fff;
+  background: var(--storylet); border-radius: 4px; padding: .1em .45em; margin-right: .7em; vertical-align: .2em; }
+.novidades a.link-internal::after { color: var(--storylet); }
+.vazio { color: var(--muted); font-style: italic; margin: .5em 0 0; }
+.novidades br { display: none; }
+
+/* Formulário de registo */
+.form { display: flex; flex-direction: column; gap: .7em; margin: 1em 0; }
+.form label { display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: .6em .9em; background: var(--bg); border-radius: 10px; }
+.form input { font: inherit; width: 6em; padding: .35em .5em; border: 1px solid var(--border); border-radius: 8px; text-align: right; background: #fff; color: var(--text); }
+
+/* Barra lateral */
+#ui-bar { background: var(--surface); border-right: 1px solid var(--border); color: var(--text); width: 18em; }
+#ui-bar-toggle { color: var(--muted); border-color: var(--border); background: var(--surface); }
+#menu, #ui-bar-history { display: none; }
+#story-title { font-size: 1.15em; font-weight: 700; margin-bottom: 1em; }
+#story-caption { font-size: 15px; }
+#story-caption br { display: none; }
+.stat { margin-bottom: .55em; }
+.stat-top { display: flex; justify-content: space-between; gap: .5em; }
+.stat-value { font-weight: 700; white-space: nowrap; }
+.delta { display: inline-block; margin-left: .4em; padding: 0 .35em; border-radius: 6px; font-size: .75em; animation: pop .6s ease; }
+.delta.good { color: var(--good); background: #e5f4ea; }
+.delta.bad { color: var(--bad); background: #fbe9e4; }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+.bar { height: 6px; background: #ecebe6; border-radius: 4px; overflow: hidden; margin-top: .25em; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width .5s ease; }
+.bar-fill.done { background: var(--good); }
+.panel-title { font-size: .75em; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 1.3em 0 .5em; text-align: left; }
+.level { display: flex; gap: .7em; align-items: center; margin-bottom: 1em; }
+.level-badge { flex: none; width: 2.4em; height: 2.4em; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; background: linear-gradient(135deg, #f5b82e, #e08e00); }
+.level-info { flex: 1; text-align: left; }
+.level-name { font-weight: 700; }
+.bar.xp .bar-fill { background: var(--xp); }
+.level-xp { font-size: .8em; color: var(--muted); }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; }
+.badge { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); }
+.badge-icon { font-size: 1.2em; filter: grayscale(1); opacity: .35; }
+.badge.earned { background: #fff8e1; border-color: var(--xp); }
+.badge.earned .badge-icon { filter: none; opacity: 1; }
+.badge-tip { display: none; position: absolute; z-index: 20; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: 12em;
+  padding: .5em .7em; background: #1d1d1b; color: #fff; border-radius: 8px; font-size: .8rem; line-height: 1.35; pointer-events: none; }
+.badge-tip strong { display: block; }
+.badge:hover .badge-tip, .badge:focus .badge-tip { display: block; }
+.btn-restart { margin-top: 1.4em; font: inherit; font-size: .9em; padding: .4em .9em; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; }
+
+/* Gráficos */
+.chart { margin: 1em 0; padding: .8em 1em; border: 1px solid var(--border); border-radius: 10px; }
+.chart-title { font-weight: 600; font-size: .9em; margin-bottom: .4em; }
+.chart-plot { display: flex; align-items: flex-end; gap: 4px; height: 110px; }
+.chart-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.chart-bar { width: 100%; max-width: 28px; background: var(--accent); border-radius: 4px 4px 0 0; }
+.chart-val { font-size: .7em; color: var(--muted); }
+.chart-x { font-size: .7em; color: var(--muted); }
+
+/* Dilema do mês: um destaque roxo */
+.dilema a.link-internal { border-color: var(--dilema); border-left-width: 6px; font-weight: 600; }
+.dilema a.link-internal::before { content: "DILEMA"; font-size: .65em; font-weight: 700; letter-spacing: .08em; color: #fff;
+  background: var(--dilema); border-radius: 4px; padding: .1em .45em; margin-right: .7em; vertical-align: .2em; }
+.dilema a.link-internal::after { color: var(--dilema); }
+.dilema br { display: none; }
+.feedback { padding: .9em 1.1em; border-radius: 10px; background: var(--bg); border-left: 4px solid var(--good); margin: .8em 0; }
+.feedback.mau { border-left-color: var(--bad); }
+.caixa { padding: .9em 1.1em; border-radius: 10px; background: #eef6f1; margin: .8em 0; }
+
+/* Regras rápidas de distribuição (Registar) */
+.regras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; margin: .6em 0 1em; }
+.regras a.link-internal { margin: 0; text-align: center; padding: .55em .6em; font-weight: 600; }
+.regras a.link-internal::after { content: ""; }
+.regras br { display: none; }
+.perguntas label { justify-content: flex-start; }
+.perguntas p { margin: .8em 0 .2em; }
+
+/* Tabelas (resultados, balanços, estratégias) */
+.tabela { width: 100%; border-collapse: collapse; margin: .8em 0; font-size: .92em; }
+.tabela th, .tabela td { padding: .45em .6em; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.tabela th { font-size: .75em; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tabela .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tabela tr.eu td { background: #eef6f1; }
+.tabela small { color: var(--muted); }
+.tabela .bom { color: var(--good); } .tabela .mau { color: var(--bad); }
+
+/* Personagens: Tiago, Rui, Smarty, Loja (GDD 8.2) */
+.fala { display: flex; gap: .7em; align-items: flex-start; margin: .8em 0; }
+.fala-av { flex: none; width: 2.1em; height: 2.1em; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; background: var(--muted); }
+.fala-quem small { color: var(--muted); }
+.fala-texto { margin-top: .2em; padding: .55em .85em; border-radius: 4px 14px 14px 14px; background: var(--bg); }
+.fala.smarty .fala-av { background: var(--accent); } .fala.smarty .fala-texto { background: #e3f1ea; }
+.fala.tiago .fala-av { background: #e08e00; }      .fala.tiago .fala-texto { background: #fdf1dc; }
+.fala.rui .fala-av { background: #8a4fc4; }        .fala.rui .fala-texto { background: #f1e8fa; }
+
+/* Os quatro destinos do dinheiro (GDD 8.1) */
+.destinos { margin: .8em 0; }
+.destinos-barra { display: flex; height: 14px; border-radius: 6px; overflow: hidden; background: #ecebe6; }
+.destinos-barra i { display: block; height: 100%; }
+.destinos-legenda { display: flex; flex-wrap: wrap; gap: .4em 1em; margin-top: .4em; font-size: .85em; }
+.destinos-legenda i { display: inline-block; width: .7em; height: .7em; border-radius: 2px; margin-right: .35em; }
+.chart-bar.neg { background: var(--bad); }
+
+
+/* ===== Saúde financeira (selo na barra lateral e nos balanços) ===== */
+.saude { display: flex; gap: .7em; align-items: flex-start; padding: .7em .9em; border-radius: 10px; margin: .6em 0 .9em; border: 1.5px solid var(--border); background: var(--bg); }
+.saude-icone { font-size: 1.5em; line-height: 1; }
+.saude-nome { font-weight: 700; }
+.saude-texto { font-size: .82em; color: var(--muted); line-height: 1.4; }
+.saude.saude-saudavel { border-color: #1a8a4a; background: #e8f6ee; }
+.saude.saude-estavel  { border-color: #2a78d6; background: #e9f1fc; }
+.saude.saude-risco    { border-color: #e08e00; background: #fff3dd; }
+.saude.saude-risco .saude-nome { color: #9a5b00; }
+.saude.saude-falido   { border: 2px solid #7a140c; background: #3a0f0b; color: #fff; box-shadow: 0 0 0 4px rgba(179, 54, 44, .25); }
+.saude.saude-falido .saude-texto { color: #f3c9c3; }
+.saude.saude-falido .saude-nome { text-transform: uppercase; letter-spacing: .06em; }
+
+/* Em risco: aviso laranja à esquerda da página */
+body.saude-risco .passage { border-left: 6px solid #e08e00; }
+/* Falido: a interface inteira fica carregada e pesada */
+body.saude-falido { background: repeating-linear-gradient(135deg, #2a1210 0 14px, #331513 14px 28px); }
+body.saude-falido #ui-bar { background: #241010; color: #f5dcd8; border-right: 3px solid #b3362c; }
+body.saude-falido #ui-bar .stat-label, body.saude-falido #ui-bar .level-xp, body.saude-falido #ui-bar .panel-title { color: #e6b3ac; }
+body.saude-falido .passage { border: 3px solid #b3362c; box-shadow: 0 0 0 6px rgba(179, 54, 44, .3), 0 10px 30px rgba(0, 0, 0, .5); background: #fffaf9; }
+body.saude-falido .passage::before { content: "🛑 FALIDO: despesas fixas + prestações acima do salário"; display: block; margin: -1em -1.1em 1.2em; padding: .55em 1em;
+  background: #7a140c; color: #fff; font-weight: 800; font-size: .85em; letter-spacing: .04em; border-radius: 8px; }
+body.saude-falido .passage h1, body.saude-falido .passage h2 { color: #7a140c; }
+body.saude-falido .passage a.link-internal { border-color: #d9a39b; }
+
+/* Crédito e prestações */
+.caixa.aviso { background: #fff3dd; border-left: 4px solid #e08e00; }
+.tabela tr.total td { border-top: 2px solid var(--border); }
+.nota { font-size: .85em; color: var(--muted); }
+.form select { font: inherit; padding: .35em .5em; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text); }
+
+/* Notificações */
+#toasts { position: fixed; right: 1.2em; bottom: 1.2em; z-index: 10000; display: flex; flex-direction: column; gap: .6em; }
+.toast { display: flex; gap: .7em; align-items: center; min-width: 15em; padding: .8em 1em; background: #1d1d1b; color: #fff; border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,.25); transform: translateY(20px); opacity: 0; transition: transform .3s, opacity .3s; }
+.toast.show { transform: none; opacity: 1; }
+.toast-icon { font-size: 1.8em; }
+.toast-title { font-size: .75em; text-transform: uppercase; letter-spacing: .06em; color: #f5c451; font-weight: 700; }
+.toast-text { font-weight: 600; }
+
+/* Modo de teste do Twine (Debug View): marcas legíveis */
+html[data-debug-view] .debug { padding: .1em .2em; background-color: rgba(27,175,122,.06); color: inherit; outline: 1px dashed rgba(27,175,122,.4); border-radius: 4px; }
+html[data-debug-view] .debug.hidden, html[data-debug-view] .debug.hidden .debug { background-color: rgba(0,0,0,.035); outline-color: rgba(0,0,0,.18); }
+html[data-debug-view] .debug[data-name][data-type]::before,
+html[data-debug-view] .debug[data-name][data-type].nonvoid::after { background-color: #e1f3ea; color: #146b4b; font-size: .72em; padding: 0 .35em; border-radius: 3px; }
+
+@media screen and (max-width: 768px) { #story { margin-left: 3.5em; } .passage { padding: 1.3em 1.2em; } }
+/* Telemóvel (V07): ocupar a largura toda, campos e tabelas sem sair do ecrã */
+@media screen and (max-width: 600px) {
+  body { font-size: 16px; }
+  #story { margin: 0 0 0 2.6em; padding: .6em .5em 1.5em .3em; }
+  #passages { max-width: none; }
+  .passage { padding: 1.1em .95em; }
+  .passage input, .passage select, .passage textarea { min-width: 0 !important; max-width: 100%; box-sizing: border-box; }
+  .form label { flex-wrap: wrap; gap: .4em .8em; }
+  .form input, .form select { flex: 1 1 6em; }
+  .passage img, .passage svg, .passage canvas { max-width: 100%; height: auto; }
+  .tabela { font-size: .84em; display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tabela th, .tabela td { padding: .4em .4em; }
+  .tabela th { letter-spacing: 0; }
+  .passage pre, .passage code { white-space: pre-wrap; word-break: break-word; }
+  .toast { min-width: 0; max-width: calc(100vw - 2em); }
+  #ui-bar-toggle { font-size: 1.1em; }
+}

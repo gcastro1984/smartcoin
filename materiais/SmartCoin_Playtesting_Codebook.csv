@@ -42,6 +42,13 @@ jogo_xp;Fim do teste (lido da app);Indicadores do jogo;;Pontos de experiência (
 jogo_conquistas;Fim do teste (lido da app);Indicadores do jogo;;Conquistas ganhas ($conquistas.length);Número;0–17;Não;Progressão
 jogo_patrimonio;Fim do teste (lido da app);Indicadores do jogo;;Património no fim, em euros ($patrimonio);Número;euros;Não;Resultado
 jogo_divida;Fim do teste (lido da app);Indicadores do jogo;;Prestações em dívida, em euros ($divida);Número;euros;Não;Comportamento 2.2
-jogo_vendas;Fim do teste (lido da app);Indicadores do jogo;;Vendas de investimentos durante quedas ($vendas.length);Número;0 ou mais;Não;Comportamento 2.2
+jogo_vendas;Fim do teste (lido da app);Indicadores do jogo;;Vendas de investimentos ($vendas.length), por pânico ou por necessidade;Número;0 ou mais;Não;Comportamento 2.2
+jogo_queda_decisao;Fim do teste (lido da app);Indicadores do jogo;;Decisão na queda dos mercados (D02, $queda.decisao);Categoria;manter | reforcar | parte | vender | vazio=não houve queda;Não;Comportamento 2.2
+jogo_queda_razao;Fim do teste (lido da app);Indicadores do jogo;;Razão escolhida em "D02 Porquê" ($queda.razao);Categoria;horizonte | liquidez | emocao | vazio=não houve queda;Não;Comportamento 2.2
+jogo_queda_informada;Fim do teste (lido da app);Indicadores do jogo;;A razão bate certo com a situação e com a decisão ($queda.informada);Binário;1=Sim | 0=Não | vazio=não houve queda;Não;Comportamento 2.2
+jogo_queda_precisava_liquidez;Fim do teste (lido da app);Indicadores do jogo;;O fundo e a conta não chegavam para o compromisso do mês seguinte ($queda.falta > 0);Binário;1=Sim | 0=Não | vazio=não houve queda;Não;Comportamento 2.2
 kpi1_fundo3;Calculado;KPI do GDD;;Atingiu um fundo de 3 meses de despesas (jogo_fundo_meses >= 3);Binário;1=Sim | 0=Não | vazio=sem dados do jogo;Não;Objetivo 1
 kpi2_quizzes75;Calculado;KPI do GDD;;Teve 75% ou mais nos dois quizzes (ETF e PPR);Binário;1=Sim | 0=Não | vazio=sem dados do jogo;Não;Objetivo 2
+aberta_gostou;Final (respostas abertas);3 · Perguntas qualitativas;1;Do que é que gostou mais na aplicação?;Texto livre (obrigatória);Texto (quebras de linha passam a " / " e ponto e vírgula a vírgula);Não;Qualitativa
+aberta_frustrou;Final (respostas abertas);3 · Perguntas qualitativas;2;O que é que o/a frustrou ou confundiu?;Texto livre (obrigatória);Texto (quebras de linha passam a " / " e ponto e vírgula a vírgula);Não;Qualitativa
+aberta_comentarios;Final (respostas abertas);3 · Perguntas qualitativas;3;Outros comentários ou sugestões;Texto livre (opcional);Texto (quebras de linha passam a " / " e ponto e vírgula a vírgula);Não;Qualitativa

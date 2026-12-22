@@ -19,6 +19,13 @@ function doPost(e) {
     if (!headers.length) {
       headers = ['recebido_em', ...Object.keys(data)];
       sh.appendRow(headers);
+    } else {
+      // colunas novas (por exemplo, as da V08) entram no fim do cabeçalho
+      const novas = Object.keys(data).filter(k => headers.indexOf(k) < 0);
+      if (novas.length) {
+        sh.getRange(1, headers.length + 1, 1, novas.length).setValues([novas]);
+        headers = headers.concat(novas);
+      }
     }
     const row = headers.map(h => h === 'recebido_em' ? new Date() : (data[h] ?? ''));
     sh.appendRow(row);
