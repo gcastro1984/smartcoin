@@ -110,6 +110,14 @@
   #lb.open{display:flex}
   #lb img{max-height:88vh;border-radius:8px}
   #lb p{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#ddd;font-size:.9rem}
+
+  /* PERSONAGENS: as mesmas cores da aplicação (Tiago, Smarty, Rui) */
+  .card.pers{--pc:var(--line);border-top:4px solid var(--pc);position:relative}
+  .card.pers .who{color:var(--muted);padding-right:48px}
+  .card.pers .av{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;background:var(--pc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .p-tiago{--pc:#e08e00!important}
+  .p-smarty{--pc:#0c7650!important}
+  .p-rui{--pc:#8a4fc4!important}
 </style>
 </head>
 <body>
@@ -248,16 +256,16 @@
       </figure>
       <figure data-full>
         <img src="personagens.png" alt="Desenho das personagens">
-        <figcaption><b>Personagens</b>Tiago, Smarty e Rui: estudos visuais.</figcaption>
+        <figcaption><b>Personagens</b>Tiago, Smarty e Rui, como aparecem na aplicação.</figcaption>
       </figure>
     </div>
 
     <h3>👥 Personagens</h3>
     <div class="cards">
-      <div class="card c-blue"><div class="who">Protagonista</div><h4>Tu</h4><p>23 anos, primeiro emprego no Porto. O avatar reflete o estado financeiro.</p></div>
-      <div class="card c-green"><div class="who">Investimento fundamentado</div><h4>Smarty</h4><p>O assistente: «paga-te a ti primeiro», diversificação e horizonte longo.</p></div>
-      <div class="card c-gold"><div class="who">Consumo imediato</div><h4>Tiago</h4><p>O melhor amigo: jantares, festivais e uma viagem a Barcelona.</p></div>
-      <div class="card c-red"><div class="who">Especulação</div><h4>Rui</h4><p>O colega «investidor» das redes sociais, cheio de FOMO e de perdas escondidas.</p></div>
+      <div class="card pers "><div class="who">Protagonista</div><h4>Tu</h4><p>23 anos, primeiro emprego no Porto. A barra lateral mostra o estado financeiro.</p></div>
+      <div class="card pers p-smarty"><span class="av">S</span><div class="who">Investimento fundamentado</div><h4>Smarty</h4><p>O assistente: «paga-te a ti primeiro», diversificação e horizonte longo.</p></div>
+      <div class="card pers p-tiago"><span class="av">T</span><div class="who">Consumo imediato</div><h4>Tiago</h4><p>O melhor amigo: jantares, festivais e uma viagem a Barcelona.</p></div>
+      <div class="card pers p-rui"><span class="av">R</span><div class="who">Especulação</div><h4>Rui</h4><p>O colega «investidor» das redes sociais, cheio de FOMO e de perdas escondidas.</p></div>
     </div>
 
     <h3>🎮 Elementos de gamificação</h3>
